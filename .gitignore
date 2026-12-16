@@ -1,0 +1,5 @@
+# Local Claude Code settings
+.claude/
+
+# Original upload of the couple illustration (the site uses assets/couple.webp)
+assets/couple-original.webp
