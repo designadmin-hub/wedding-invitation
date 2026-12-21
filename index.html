@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Tamil wedding invitation</title>
-<meta name="claude:search" content="An animated, mobile-first Tamil wedding invitation website painted in soft cream watercolour. Guests tap to open temple doors into a painted temple courtyard with stone pillars, banana leaves, jasmine garlands, brass bells and lamps and a misty gopuram over a temple tank, where an illustration of the couple stands on the kolam. Below are the invitation card, a countdown, events, venue and a WhatsApp RSVP form.">
+<title>Vignesh &amp; Tanvi · Wedding invitation</title>
+<meta name="claude:search" content="An animated, mobile-first Tamil wedding invitation website painted in soft cream watercolour. Guests tap to open temple doors into a painted temple courtyard with stone pillars, banana leaves, jasmine garlands, brass bells and lamps and a misty gopuram over a temple tank, where an illustration of the couple stands on the kolam. Below are the invitation card, a countdown and the venue.">
 <meta name="theme-color" content="#f6e5c9">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&family=Noto+Serif+Tamil:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Lato:wght@400;700&display=swap">
 <link rel="preload" as="image" href="assets/background.webp">
 <link rel="preload" as="image" href="assets/couple.webp">
 <link rel="stylesheet" href="css/style.css">
@@ -24,7 +24,7 @@
   <div class="seal">
     <span class="portrait" aria-hidden="true"></span>
     <span class="initials" id="gInit">V &amp; T</span>
-    <span class="tap">திறக்க தொடவும்<br><em>Tap to open</em></span>
+    <span class="tap">Tap to open</span>
   </div>
 </div>
 
@@ -37,9 +37,7 @@
 <nav id="dock" aria-label="Sections">
   <a href="#home"><svg viewBox="0 0 24 24"><path d="M4 20V10l8-6 8 6v10h-5v-6H9v6z"/></svg>Home</a>
   <a href="#invite"><svg viewBox="0 0 24 24"><path d="M3 7h18v12H3zM3 7l9 7 9-7"/></svg>Invite</a>
-  <a href="#events"><svg viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M9 3v5M15 3v5"/></svg>Events</a>
   <a href="#venue"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Venue</a>
-  <a href="#rsvp"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/></svg>RSVP</a>
 </nav>
 
 <main id="page">
@@ -57,8 +55,7 @@
       </div>
 
       <div class="hero-copy">
-        <p class="u ta">உ</p>
-        <p class="ta lead">திருமண அழைப்பிதழ்</p>
+        <p class="lead">We're getting married</p>
         <h1 class="names">
           <span class="line"><span id="hGroom">Vignesh AS</span></span>
           <span class="line amp"><span>&amp;</span></span>
@@ -76,7 +73,6 @@
       <p class="when"><b id="hDay"></b><span id="hMeta"></span></p>
       <div class="ctas">
         <a class="btn" href="#invite">View invitation</a>
-        <a class="btn ghost" href="#rsvp">RSVP</a>
       </div>
       <a class="cue" href="#invite" aria-label="Scroll to the invitation"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></a>
     </div>
@@ -87,75 +83,42 @@
     <svg class="kolam" viewBox="-130 -130 260 260" id="kolam" aria-hidden="true"></svg>
     <div class="card reveal">
       <div class="medallion" aria-hidden="true"><span></span></div>
-      <p class="ta bless">இறைவன் அருளாலும் பெரியோர்களின் ஆசியோடும்</p>
-      <p class="en">With the grace of the Almighty and the blessings of our elders</p>
-      <p class="ta tdate" id="tDate"></p>
-      <div class="person">
-        <p class="parents" id="gParents"></p>
-        <p class="rel">அவர்களின் அன்பு மகன் · their beloved son</p>
-        <p class="pname" id="gName"></p>
-        <p class="pnote" id="gNote"></p>
-      </div>
+      <p class="en">With the blessings of the Almighty and our elders,</p>
+      <p class="pname" id="gName"></p>
       <div class="knot" aria-hidden="true"><svg viewBox="0 0 80 80"><use href="#knot"/></svg></div>
-      <div class="person">
-        <p class="parents" id="bParents"></p>
-        <p class="rel">அவர்களின் அன்பு மகள் · their beloved daughter</p>
-        <p class="pname" id="bName"></p>
-        <p class="pnote" id="bNote"></p>
+      <p class="pname" id="bName"></p>
+      <p class="en invite-line">joyfully invite you, our dear family and friends, to celebrate our wedding and bless us as we begin our life together.</p>
+      <div class="details">
+        <p class="d-date" id="dDate"></p>
+        <p class="d-time" id="dTime"></p>
+        <p class="d-place" id="dPlace"></p>
       </div>
-      <p class="en">request the honour of your presence with family and friends to bless the couple on their wedding.</p>
-      <p class="sample" id="sampleNote">Parents' names, dates and venue are samples. Edit <code>js/config.js</code> to put in your own.</p>
     </div>
 
     <div class="count reveal" id="count">
-      <p class="label">Counting down to the muhurtham</p>
+      <p class="label">Counting down to our wedding</p>
       <div class="digits">
-        <div><b id="cD">0</b><span>நாட்கள்<br>days</span></div>
-        <div><b id="cH">0</b><span>மணி<br>hours</span></div>
-        <div><b id="cM">0</b><span>நிமிடம்<br>minutes</span></div>
-        <div><b id="cS">0</b><span>வினாடி<br>seconds</span></div>
+        <div><b id="cD">0</b><span>days</span></div>
+        <div><b id="cH">0</b><span>hours</span></div>
+        <div><b id="cM">0</b><span>minutes</span></div>
+        <div><b id="cS">0</b><span>seconds</span></div>
       </div>
     </div>
-  </section>
-
-  <!-- ── Events ── -->
-  <section id="events" class="sec events">
-    <h2><span class="ta">நிகழ்ச்சிகள்</span>Wedding events</h2>
-    <ol class="timeline" id="timeline"></ol>
   </section>
 
   <!-- ── Venue ── -->
   <section id="venue" class="sec venue">
-    <h2><span class="ta">இடம்</span>Venue</h2>
+    <h2>Venue</h2>
     <div class="venue-card reveal">
-      <div class="window" role="img" aria-label="Painting of a gopuram and mandapam beside a temple tank"><span></span></div>
-      <p class="ta" id="vTa"></p>
+      <div class="window" role="img" aria-label="Painting of a temple gopuram beside a temple tank"><span></span></div>
       <h3 id="vName"></h3>
-      <p id="vAddr"></p>
-      <p class="vnote" id="vNote"></p>
-      <a class="btn" id="vMap" href="#" target="_blank" rel="noopener">Open in Google Maps</a>
+      <p class="vaddr" id="vAddr"></p>
+      <p class="vwhen" id="vWhen"></p>
+      <div class="vbtns">
+        <a class="btn" id="vMap" href="#" target="_blank" rel="noopener">Open in Google Maps</a>
+        <a class="btn ghost" id="vCal" href="#" target="_blank" rel="noopener">Add to calendar</a>
+      </div>
     </div>
-  </section>
-
-  <!-- ── RSVP ── -->
-  <section id="rsvp" class="sec rsvp">
-    <h2><span class="ta">வருகையை உறுதி செய்யுங்கள்</span>Will you join us?</h2>
-    <p class="sub" id="rsvpBy"></p>
-    <form id="rForm" class="reveal" novalidate>
-      <label for="rName">Your name</label>
-      <input id="rName" name="name" autocomplete="name" required placeholder="Full name">
-      <fieldset>
-        <legend>Attending</legend>
-        <label class="pill"><input type="radio" name="att" value="yes" checked> Joyfully yes</label>
-        <label class="pill"><input type="radio" name="att" value="no"> Sadly no</label>
-      </fieldset>
-      <label for="rCount">Number of guests</label>
-      <input id="rCount" name="count" type="number" min="1" max="20" value="2" inputmode="numeric">
-      <label for="rMsg">Blessings for the couple <span class="opt">(optional)</span></label>
-      <textarea id="rMsg" name="msg" rows="3" placeholder="A few words for the couple"></textarea>
-      <button class="btn" type="submit">Send RSVP on WhatsApp</button>
-      <p class="done" id="rDone" hidden></p>
-    </form>
   </section>
 
   <!-- ── Closing: back in the courtyard ── -->
@@ -168,17 +131,14 @@
         <span class="glow g2" aria-hidden="true"></span>
       </div>
       <div class="foot-copy">
-        <p class="ta">தங்கள் நல்வரவை அன்புடன் எதிர்பார்க்கும்</p>
-        <p class="en">Awaiting your gracious presence</p>
+        <p class="en">We look forward to celebrating with you</p>
         <p class="fnames" id="fNames"></p>
       </div>
       <div class="couple">
         <img src="assets/couple.webp" alt="" width="568" height="1408" loading="lazy">
       </div>
     </div>
-    <div class="ground">
-      <p class="fam" id="fFam"></p>
-    </div>
+    <div class="ground"></div>
   </footer>
 </main>
 
