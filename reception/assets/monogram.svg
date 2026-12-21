@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" fill="#240C17"/>
+  <path d="M32 7 A20 20 0 0 0 12 27 V57 M32 7 A20 20 0 0 1 52 27 V57 M8 57 H56" fill="none" stroke="#D6B77D" stroke-width="1.6"/>
+  <text x="27" y="41" font-family="Georgia, 'Times New Roman', serif" font-size="25" fill="#F7EBDD" text-anchor="middle">T</text>
+  <text x="38" y="50" font-family="Georgia, 'Times New Roman', serif" font-size="25" font-style="italic" fill="#D6B77D" text-anchor="middle">V</text>
+</svg>

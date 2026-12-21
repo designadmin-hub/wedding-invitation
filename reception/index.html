@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tanvi &amp; Vignesh · Wedding Reception</title>
+<meta name="description" content="An Evening of Forever. Tanvi &amp; Vignesh invite you to their wedding reception on Saturday, 13 February 2027, 6 PM onwards, at Sri Krishnaveni Palace, Chennai.">
+<meta name="theme-color" content="#240C17">
+<link rel="canonical" href="https://designadmin-hub.github.io/wedding-invitation/reception/">
+
+<!-- Link preview (WhatsApp, iMessage, Facebook, X) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tanvi &amp; Vignesh">
+<meta property="og:title" content="Tanvi &amp; Vignesh · Wedding Reception">
+<meta property="og:description" content="An Evening of Forever · Saturday, 13 February 2027 · 6 PM onwards · Sri Krishnaveni Palace, Chennai">
+<meta property="og:url" content="https://designadmin-hub.github.io/wedding-invitation/reception/">
+<meta property="og:image" content="https://designadmin-hub.github.io/wedding-invitation/reception/assets/og-reception.jpg">
+<meta property="og:image:secure_url" content="https://designadmin-hub.github.io/wedding-invitation/reception/assets/og-reception.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tanvi &amp; Vignesh, Wedding Reception, 13 February 2027 at Sri Krishnaveni Palace, Chennai, in gold on burgundy velvet">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Tanvi &amp; Vignesh · Wedding Reception">
+<meta name="twitter:description" content="An Evening of Forever · Saturday, 13 February 2027 · 6 PM onwards · Sri Krishnaveni Palace, Chennai">
+<meta name="twitter:image" content="https://designadmin-hub.github.io/wedding-invitation/reception/assets/og-reception.jpg">
+
+<link rel="icon" href="assets/monogram.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Manrope:wght@400;500;600&family=Pinyon+Script&display=swap">
+<link rel="stylesheet" href="css/reception.css">
+<script>
+  // Runs before the page paints: decide whether to play the curtain opening.
+  (function () {
+    var d = document.documentElement, seen = false;
+    d.classList.remove("no-js");
+    d.classList.add("js");
+    try { seen = localStorage.getItem("tv-reception-intro") === "1"; } catch (e) {}
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) d.classList.add("calm");
+    var deep = /^#(countdown|venue|gallery|message|guestbook|closing)$/.test(location.hash);
+    d.classList.add(seen || deep ? "no-intro" : "intro");
+  })();
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to the invitation</a>
+
+<!-- ── I. Cinematic opening: velvet curtains and the monogram (shown once per device) ── -->
+<div id="curtain" class="curtain">
+  <div class="drape drape-l" aria-hidden="true"></div>
+  <div class="drape drape-r" aria-hidden="true"></div>
+  <div class="valance" aria-hidden="true"></div>
+  <div class="curtain-center">
+    <svg class="mono" viewBox="0 0 200 260" role="img" aria-label="T and V monogram">
+      <g class="mono-lines" fill="none" stroke="currentColor" stroke-width="1">
+        <path pathLength="1" d="M100 40 A70 70 0 0 0 30 110 V242"/>
+        <path pathLength="1" d="M100 40 A70 70 0 0 1 170 110 V242"/>
+        <path pathLength="1" d="M100 51 A59 59 0 0 0 41 110 V242"/>
+        <path pathLength="1" d="M100 51 A59 59 0 0 1 159 110 V242"/>
+        <path pathLength="1" d="M16 242 H184"/>
+        <path pathLength="1" d="M24 249 H176"/>
+        <path pathLength="1" d="M20 110 H41 M159 110 H180"/>
+        <path pathLength="1" d="M100 16 L106 25 L100 34 L94 25 Z"/>
+      </g>
+      <text class="mono-t" x="84" y="158" text-anchor="middle" data-mono="one">T</text>
+      <text class="mono-v" x="118" y="190" text-anchor="middle" data-mono="two">V</text>
+      <text class="mono-amp" x="129" y="125" text-anchor="middle">&amp;</text>
+      <text class="mono-date" x="100" y="228" text-anchor="middle" data-roman>XIII · II · MMXXVII</text>
+    </svg>
+    <p class="curtain-guest" id="curtainGuest" hidden></p>
+    <p class="curtain-cap">The Wedding Reception</p>
+  </div>
+  <button class="curtain-skip" id="skip" type="button">Skip intro</button>
+</div>
+
+<canvas id="dust" aria-hidden="true"></canvas>
+
+<button id="music" class="music" type="button" aria-pressed="false" aria-label="Play music">
+  <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+  <span class="music-label">Music</span>
+</button>
+
+<main id="main">
+
+  <!-- ── Hero ── -->
+  <section id="top" class="hero">
+    <div class="hero-in" id="heroIn">
+      <div class="arch" aria-hidden="true">
+        <svg class="arch-top" viewBox="-1 -1 302 152">
+          <path pathLength="1" d="M150 0 A150 150 0 0 0 0 150"/>
+          <path pathLength="1" d="M150 0 A150 150 0 0 1 300 150"/>
+          <path pathLength="1" d="M150 9 A141 141 0 0 0 9 150"/>
+          <path pathLength="1" d="M150 9 A141 141 0 0 1 291 150"/>
+        </svg>
+        <span class="arch-key"></span>
+        <span class="arch-side s1"></span><span class="arch-side s2"></span>
+        <span class="arch-side s3"></span><span class="arch-side s4"></span>
+        <span class="arch-impost i1"></span><span class="arch-impost i2"></span>
+        <span class="arch-base"></span>
+      </div>
+
+      <div class="hero-copy">
+        <p class="guest rv" id="guest" style="--d:.2s" hidden>Dear <span></span>,</p>
+        <p class="eyebrow rv" id="concept" style="--d:.35s">An Evening of Forever</p>
+        <h1 class="names">
+          <span class="ln"><span id="nOne" style="--d:.55s">Tanvi</span></span>
+          <span class="ln amp"><span style="--d:.75s">&amp;</span></span>
+          <span class="ln"><span id="nTwo" style="--d:.9s">Vignesh</span></span>
+        </h1>
+        <p class="invite rv" style="--d:1.25s">invite you to their</p>
+        <p class="event rv" style="--d:1.4s">Wedding Reception</p>
+        <div class="when rv" style="--d:1.6s">
+          <span class="when-day" id="hDay">Saturday</span>
+          <span class="when-date" id="hDate">13 February 2027</span>
+          <span class="when-time" id="hTime">6 PM onwards</span>
+        </div>
+      </div>
+    </div>
+    <a class="scroll-cue rv" href="#countdown" style="--d:2s"><span>Scroll</span><i aria-hidden="true"></i></a>
+  </section>
+
+  <!-- ── II. Countdown (to 6 PM India Standard Time) ── -->
+  <section id="countdown" class="sec count-sec">
+    <div class="sec-head reveal">
+      <p class="kicker"><em>II</em><span>The Countdown</span></p>
+      <h2 class="title" id="countTitle">Until the evening <em>begins</em></h2>
+    </div>
+    <div class="count reveal" id="count" role="timer" aria-label="Time left until the reception">
+      <div><b id="cD">--</b><span>Days</span></div>
+      <div><b id="cH">--</b><span>Hours</span></div>
+      <div><b id="cM">--</b><span>Minutes</span></div>
+      <div><b id="cS">--</b><span>Seconds</span></div>
+    </div>
+    <p class="count-note reveal" id="countNote">Saturday, 13 February 2027<br>6 PM, India Standard Time</p>
+  </section>
+
+  <!-- ── III. Venue ── -->
+  <section id="venue" class="sec venue-sec">
+    <div class="sec-head reveal">
+      <p class="kicker"><em>III</em><span>The Venue</span></p>
+    </div>
+
+    <figure class="venue-art reveal" id="venueArt">
+      <div class="venue-frame">
+        <div class="venue-pz" data-parallax="-0.05">
+          <svg class="palace" id="palace" viewBox="0 0 320 220" role="img" aria-label="Line drawing of a palace facade (illustration, not the actual venue)">
+            <defs>
+              <radialGradient id="lamp" cx="50%" cy="50%" r="50%">
+                <stop offset="0" stop-color="#D6B77D" stop-opacity=".45"/>
+                <stop offset="1" stop-color="#D6B77D" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <circle class="glow" cx="160" cy="178" r="46" fill="url(#lamp)"/>
+            <g fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+              <path pathLength="1" d="M8 214 H312"/>
+              <path pathLength="1" d="M118 214 V208 H202 V214 M126 208 V202 H194 V208"/>
+              <path pathLength="1" d="M74 202 V100 H246 V202"/>
+              <path pathLength="1" d="M66 100 H254 M70 94 H250"/>
+              <path pathLength="1" d="M72 82 H248"/>
+              <path pathLength="1" d="M138 202 V154 A22 22 0 0 1 182 154 V202"/>
+              <path pathLength="1" d="M145 202 V156 A15 15 0 0 1 175 156 V202"/>
+              <path pathLength="1" d="M128 202 V108 M124 108 H132 M192 202 V108 M188 108 H196"/>
+              <path pathLength="1" d="M86 176 V146 A8 8 0 0 1 102 146 V176 Z M106 176 V146 A8 8 0 0 1 122 146 V176 Z"/>
+              <path pathLength="1" d="M198 176 V146 A8 8 0 0 1 214 146 V176 Z M218 176 V146 A8 8 0 0 1 234 146 V176 Z"/>
+              <path pathLength="1" d="M89 122 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 M109 122 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 M201 122 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 M221 122 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0"/>
+              <path pathLength="1" d="M128 82 V70 H192 V82"/>
+              <path pathLength="1" d="M126 70 C118 48 150 40 160 20 C170 40 202 48 194 70"/>
+              <path pathLength="1" d="M160 20 V11 M160 11 a2.4 2.4 0 1 0 0.01 0"/>
+              <path pathLength="1" d="M76 82 V70 M88 82 V70 M72 70 H92 M74 70 C74 60 82 58 82 52 C82 58 90 60 90 70 M82 52 V46"/>
+              <path pathLength="1" d="M232 82 V70 M244 82 V70 M228 70 H248 M230 70 C230 60 238 58 238 52 C238 58 246 60 246 70 M238 52 V46"/>
+              <path pathLength="1" d="M20 202 V128 H74 M14 128 H74 M18 122 H74"/>
+              <path pathLength="1" d="M246 128 H300 V202 M246 128 H306 M246 122 H302"/>
+              <path pathLength="1" d="M30 186 V160 A7 7 0 0 1 44 160 V186 Z M50 186 V160 A7 7 0 0 1 64 160 V186 Z"/>
+              <path pathLength="1" d="M256 186 V160 A7 7 0 0 1 270 160 V186 Z M276 186 V160 A7 7 0 0 1 290 160 V186 Z"/>
+            </g>
+            <path class="dots" d="M74 88 H246" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="1 5" stroke-linecap="round"/>
+          </svg>
+          <img class="venue-photo" id="venuePhoto" alt="" hidden>
+        </div>
+      </div>
+      <figcaption id="venueCap">Illustration only, not the actual venue. A photograph will be added.</figcaption>
+    </figure>
+
+    <h2 class="venue-name reveal" id="vName">Sri Krishnaveni Palace</h2>
+    <p class="venue-city reveal" id="vCity">Chennai</p>
+    <p class="venue-addr reveal" id="vAddr" hidden></p>
+
+    <dl class="facts reveal">
+      <div><dt>Date</dt><dd id="vDate">Saturday, 13 February 2027</dd></div>
+      <div><dt>Time</dt><dd id="vTime">6 PM onwards</dd></div>
+    </dl>
+
+    <div class="actions reveal">
+      <a class="btn btn-gold" id="vMap" href="https://www.google.com/maps/search/?api=1&amp;query=Sri%20Krishnaveni%20Palace%2C%20Chennai" target="_blank" rel="noopener">Get directions</a>
+      <a class="btn" href="reception.ics" data-calendar>Add to calendar</a>
+    </div>
+  </section>
+
+  <!-- ── IV. Gallery (placeholders until photos are listed in js/config.js) ── -->
+  <section id="gallery" class="sec gallery-sec">
+    <div class="sec-head reveal">
+      <p class="kicker"><em>IV</em><span>The Portraits</span></p>
+      <h2 class="title">Frames of <em>us</em></h2>
+    </div>
+    <div class="gallery" id="frames">
+      <figure class="frame f-full"><div class="mask"><div class="pz"><div class="ph"><span class="ph-num">I</span><span class="ph-cap">Photograph to come</span></div></div></div><figcaption>N° 01</figcaption></figure>
+      <figure class="frame f-left"><div class="mask"><div class="pz"><div class="ph"><span class="ph-num">II</span><span class="ph-cap">Photograph to come</span></div></div></div><figcaption>N° 02</figcaption></figure>
+      <figure class="frame f-right"><div class="mask"><div class="pz"><div class="ph"><span class="ph-num">III</span><span class="ph-cap">Photograph to come</span></div></div></div><figcaption>N° 03</figcaption></figure>
+      <p class="interlude reveal"><span>An Evening</span> <em>of Forever</em></p>
+      <figure class="frame f-wide"><div class="mask"><div class="pz"><div class="ph"><span class="ph-num">IV</span><span class="ph-cap">Photograph to come</span></div></div></div><figcaption>N° 04</figcaption></figure>
+      <figure class="frame f-full alt"><div class="mask"><div class="pz"><div class="ph"><span class="ph-num">V</span><span class="ph-cap">Photograph to come</span></div></div></div><figcaption>N° 05</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- ── V. A note from the couple, and the guestbook ── -->
+  <section id="message" class="sec note-sec">
+    <div class="sec-head reveal">
+      <p class="kicker"><em>V</em><span>With Love</span></p>
+    </div>
+    <blockquote class="note reveal">
+      <span class="quote-mark" aria-hidden="true">&ldquo;</span>
+      <p id="noteText">After we say our vows, we would love to celebrate with everyone we hold dear. Join us for an evening of laughter, light and togetherness as we begin our forever.</p>
+      <footer id="noteFrom">Tanvi &amp; Vignesh</footer>
+    </blockquote>
+
+    <form class="guestbook reveal" id="guestbook" novalidate>
+      <h3>The Guestbook</h3>
+      <p class="gb-help">Leave us a wish. It opens in WhatsApp, ready to send.</p>
+      <label class="field">
+        <span>Your name</span>
+        <input id="gbName" name="name" type="text" autocomplete="name" maxlength="60" required>
+      </label>
+      <label class="field">
+        <span>Your wish</span>
+        <textarea id="gbWish" name="wish" rows="3" maxlength="500" required></textarea>
+      </label>
+      <p class="gb-error" id="gbError" role="alert" hidden></p>
+      <button class="btn btn-gold" type="submit">Send your wish</button>
+      <p class="gb-done" id="gbDone" role="status" hidden></p>
+    </form>
+  </section>
+
+  <!-- ── VI. Closing ── -->
+  <section id="closing" class="sec closing">
+    <div class="closing-mono reveal" aria-hidden="true">
+      <svg class="mono" viewBox="0 0 200 260">
+        <g class="mono-lines" fill="none" stroke="currentColor" stroke-width="1">
+          <path pathLength="1" d="M100 40 A70 70 0 0 0 30 110 V242"/>
+          <path pathLength="1" d="M100 40 A70 70 0 0 1 170 110 V242"/>
+          <path pathLength="1" d="M100 51 A59 59 0 0 0 41 110 V242"/>
+          <path pathLength="1" d="M100 51 A59 59 0 0 1 159 110 V242"/>
+          <path pathLength="1" d="M16 242 H184"/>
+          <path pathLength="1" d="M24 249 H176"/>
+          <path pathLength="1" d="M20 110 H41 M159 110 H180"/>
+          <path pathLength="1" d="M100 16 L106 25 L100 34 L94 25 Z"/>
+        </g>
+        <text class="mono-t" x="84" y="158" text-anchor="middle" data-mono="one">T</text>
+        <text class="mono-v" x="118" y="190" text-anchor="middle" data-mono="two">V</text>
+        <text class="mono-amp" x="129" y="125" text-anchor="middle">&amp;</text>
+        <text class="mono-date" x="100" y="228" text-anchor="middle" data-roman>XIII · II · MMXXVII</text>
+      </svg>
+    </div>
+    <p class="kicker reveal"><em>VI</em><span>Thank You</span></p>
+    <h2 class="thanks reveal">Thank <em>you</em></h2>
+    <p class="thanks-text reveal" id="thanksText">for being part of our story. We can't wait to celebrate this evening with you.</p>
+    <div class="signature reveal" id="signature" role="img" aria-label="Signed, Tanvi &amp; Vignesh">
+      <svg viewBox="0 0 640 190" aria-hidden="true">
+        <text class="sig-text" x="320" y="116" text-anchor="middle" id="sigText">Tanvi &amp; Vignesh</text>
+        <path class="sig-flourish" pathLength="1" d="M130 150 C 230 136, 420 132, 520 141 S 588 152, 612 134"/>
+      </svg>
+    </div>
+    <p class="closing-meta reveal" id="closingMeta">13 · 02 · 2027 &nbsp;·&nbsp; Chennai</p>
+    <a class="to-wedding reveal" id="toWedding" href="../">View our wedding invitation</a>
+  </section>
+</main>
+
+<!-- ── Sticky actions ── -->
+<nav class="dock" id="dock" aria-label="Quick actions">
+  <a id="dDir" href="https://www.google.com/maps/search/?api=1&amp;query=Sri%20Krishnaveni%20Palace%2C%20Chennai" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.1-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.9 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.3"/></svg>
+    <span>Directions</span>
+  </a>
+  <a href="reception.ics" data-calendar>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16V20H4z"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><path d="M12 17.2s-2.6-1.5-2.6-3.2a1.3 1.3 0 0 1 2.6-.4 1.3 1.3 0 0 1 2.6.4c0 1.7-2.6 3.2-2.6 3.2z"/></svg>
+    <span>Save the date</span>
+  </a>
+  <button id="dShare" type="button">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14.5V3.8M8.2 7.3 12 3.8l3.8 3.5"/><path d="M6.5 11H5v9.5h14V11h-1.5"/></svg>
+    <span>Share</span>
+  </button>
+</nav>
+
+<!-- ── Choices sheet (calendar, share) ── -->
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
+  <div class="sheet-back" data-close></div>
+  <div class="sheet-panel">
+    <p class="sheet-title" id="sheetTitle"></p>
+    <div class="sheet-list" id="sheetList"></div>
+    <button class="sheet-close" type="button" data-close>Close</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/config.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

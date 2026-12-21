@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Tanvi and Vignesh//Wedding Reception//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:20270213-reception@tanvi-vignesh
+DTSTAMP:20261221T000000Z
+DTSTART:20270213T123000Z
+DTEND:20270213T163000Z
+SUMMARY:Tanvi & Vignesh · Wedding Reception
+DESCRIPTION:An Evening of Forever. 6 PM onwards.\nInvitation: https://desi
+ gnadmin-hub.github.io/wedding-invitation/reception/
+LOCATION:Sri Krishnaveni Palace\, Chennai
+URL:https://designadmin-hub.github.io/wedding-invitation/reception/
+END:VEVENT
+END:VCALENDAR
