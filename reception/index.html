@@ -32,49 +32,76 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Manrope:wght@400;500;600&family=Pinyon+Script&display=swap">
 <link rel="stylesheet" href="css/reception.css">
 <script>
-  // Runs before the page paints: decide whether to play the curtain opening.
+  // Runs before the page paints: decide whether to play the gift-box opening.
   (function () {
     var d = document.documentElement, seen = false;
     d.classList.remove("no-js");
     d.classList.add("js");
-    try { seen = localStorage.getItem("tv-reception-intro") === "1"; } catch (e) {}
+    try { seen = localStorage.getItem("tv-reception-box") === "1"; } catch (e) {}
     if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) d.classList.add("calm");
-    var deep = /^#(countdown|venue|gallery|message|guestbook|closing)$/.test(location.hash);
+    var deep = /^#(countdown|venue|gallery|message|closing)$/.test(location.hash);
     d.classList.add(seen || deep ? "no-intro" : "intro");
+    // After "Open the box again" the page must start at the top, not where the guest was reading
+    if (!seen && !deep && "scrollRestoration" in history) history.scrollRestoration = "manual";
   })();
 </script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to the invitation</a>
 
-<!-- ── I. Cinematic opening: velvet curtains and the monogram (shown once per device) ── -->
+<!-- ── I. Cinematic opening: a velvet gift box in front of the curtains (shown once per device) ── -->
 <div id="curtain" class="curtain">
   <div class="drape drape-l" aria-hidden="true"></div>
   <div class="drape drape-r" aria-hidden="true"></div>
   <div class="valance" aria-hidden="true"></div>
-  <div class="curtain-center">
-    <svg class="mono" viewBox="0 0 200 260" role="img" aria-label="T and V monogram">
-      <g class="mono-lines" fill="none" stroke="currentColor" stroke-width="1">
-        <path pathLength="1" d="M100 40 A70 70 0 0 0 30 110 V242"/>
-        <path pathLength="1" d="M100 40 A70 70 0 0 1 170 110 V242"/>
-        <path pathLength="1" d="M100 51 A59 59 0 0 0 41 110 V242"/>
-        <path pathLength="1" d="M100 51 A59 59 0 0 1 159 110 V242"/>
-        <path pathLength="1" d="M16 242 H184"/>
-        <path pathLength="1" d="M24 249 H176"/>
-        <path pathLength="1" d="M20 110 H41 M159 110 H180"/>
-        <path pathLength="1" d="M100 16 L106 25 L100 34 L94 25 Z"/>
-      </g>
-      <text class="mono-t" x="84" y="158" text-anchor="middle" data-mono="one">T</text>
-      <text class="mono-v" x="118" y="190" text-anchor="middle" data-mono="two">V</text>
-      <text class="mono-amp" x="129" y="125" text-anchor="middle">&amp;</text>
-      <text class="mono-date" x="100" y="228" text-anchor="middle" data-roman>XIII · II · MMXXVII</text>
-    </svg>
-    <p class="curtain-guest" id="curtainGuest" hidden></p>
-    <p class="curtain-cap">The Wedding Reception</p>
+  <div class="curtain-shade" aria-hidden="true"></div>
+  <div class="bx-stage">
+    <div class="bx-top">
+      <p class="curtain-guest" id="curtainGuest" hidden></p>
+      <p class="bx-line">You are invited</p>
+    </div>
+    <button class="bx" id="bx" type="button" aria-label="Open the invitation box">
+      <span class="bx-shadow"></span>
+      <span class="bx-body">
+        <img class="bx-back" src="assets/decor/box-back.svg" alt="" width="320" height="46">
+        <span class="bx-rays"></span>
+        <span class="bx-slot">
+          <span class="bx-card">
+            <svg class="mono" viewBox="0 0 200 260" aria-hidden="true">
+              <g class="mono-lines" fill="none" stroke="currentColor" stroke-width="1.2">
+                <path d="M100 40 A70 70 0 0 0 30 110 V242"/><path d="M100 40 A70 70 0 0 1 170 110 V242"/>
+                <path d="M100 51 A59 59 0 0 0 41 110 V242"/><path d="M100 51 A59 59 0 0 1 159 110 V242"/>
+                <path d="M16 242 H184"/><path d="M24 249 H176"/><path d="M20 110 H41 M159 110 H180"/>
+                <path d="M100 16 L106 25 L100 34 L94 25 Z"/>
+              </g>
+              <text class="mono-t" x="84" y="158" text-anchor="middle" data-mono="one">T</text>
+              <text class="mono-v" x="118" y="190" text-anchor="middle" data-mono="two">V</text>
+              <text class="mono-amp" x="129" y="125" text-anchor="middle">&amp;</text>
+              <text class="mono-date" x="100" y="228" text-anchor="middle" data-roman>XIII · II · MMXXVII</text>
+            </svg>
+            <span class="bx-card-cap">The Wedding Reception</span>
+          </span>
+        </span>
+        <span class="bx-front">
+          <img src="assets/decor/box-front.svg" alt="" width="320" height="194">
+          <span class="bx-seal"><i data-mono="one">T</i><small>&amp;</small><i data-mono="two">V</i></span>
+        </span>
+        <span class="bx-lid">
+          <img src="assets/decor/box-lid.svg" alt="" width="344" height="94">
+          <span class="bx-bow">
+            <span class="bx-half"><img class="bx-tail" src="assets/decor/box-tail.svg" alt="" width="84" height="118"><img class="bx-loop" src="assets/decor/box-loop.svg" alt="" width="116" height="92"></span>
+            <span class="bx-half r"><img class="bx-tail" src="assets/decor/box-tail.svg" alt="" width="84" height="118"><img class="bx-loop" src="assets/decor/box-loop.svg" alt="" width="116" height="92"></span>
+            <img class="bx-knot" src="assets/decor/box-knot.svg" alt="" width="40" height="36">
+          </span>
+        </span>
+      </span>
+    </button>
+    <p class="bx-hint" aria-hidden="true"><span>Tap to open</span></p>
   </div>
   <button class="curtain-skip" id="skip" type="button">Skip intro</button>
 </div>
 
+<canvas id="fx" aria-hidden="true"></canvas>
 <canvas id="dust" aria-hidden="true"></canvas>
 
 <button id="music" class="music" type="button" aria-pressed="false" aria-label="Play music">
@@ -85,7 +112,12 @@
 <main id="main">
 
   <!-- ── Hero ── -->
-  <section id="top" class="hero">
+  <section id="top" class="hero" data-decor>
+    <div class="strands" id="heroStrands" aria-hidden="true"></div>
+    <div class="lantern n1" aria-hidden="true"><img src="assets/decor/lantern.svg" alt="" width="100" height="186"></div>
+    <div class="lantern n2" aria-hidden="true"><img src="assets/decor/lantern.svg" alt="" width="100" height="186"></div>
+    <div class="lantern n3" aria-hidden="true"><img src="assets/decor/lantern.svg" alt="" width="100" height="186"></div>
+    <div class="lantern n4" aria-hidden="true"><img src="assets/decor/lantern.svg" alt="" width="100" height="186"></div>
     <div class="hero-in" id="heroIn">
       <div class="arch" aria-hidden="true">
         <svg class="arch-top" viewBox="-1 -1 302 152">
@@ -99,6 +131,10 @@
         <span class="arch-side s3"></span><span class="arch-side s4"></span>
         <span class="arch-impost i1"></span><span class="arch-impost i2"></span>
         <span class="arch-base"></span>
+        <div class="chandelier">
+          <img src="assets/decor/chandelier.svg" alt="" width="400" height="372">
+          <img class="flames" src="assets/decor/chandelier-light.svg" alt="" width="400" height="372">
+        </div>
       </div>
 
       <div class="hero-copy">
@@ -122,7 +158,8 @@
   </section>
 
   <!-- ── II. Countdown (to 6 PM India Standard Time) ── -->
-  <section id="countdown" class="sec count-sec">
+  <section id="countdown" class="sec count-sec dressed">
+    <div class="swags" data-decor aria-hidden="true"><i class="far"></i><i class="wire"></i><i class="glow a"></i><i class="glow b"></i></div>
     <div class="sec-head reveal">
       <p class="kicker"><em>II</em><span>The Countdown</span></p>
       <h2 class="title" id="countTitle">Until the evening <em>begins</em></h2>
@@ -142,45 +179,21 @@
       <p class="kicker"><em>III</em><span>The Venue</span></p>
     </div>
 
-    <figure class="venue-art reveal" id="venueArt">
+    <figure class="venue-art reveal" id="venueArt" data-decor>
+      <span class="venue-lamp l" aria-hidden="true"><img src="assets/decor/lantern.svg" alt="" width="100" height="186" loading="lazy"></span>
+      <span class="venue-lamp r" aria-hidden="true"><img src="assets/decor/lantern.svg" alt="" width="100" height="186" loading="lazy"></span>
       <div class="venue-frame">
         <div class="venue-pz" data-parallax="-0.05">
-          <svg class="palace" id="palace" viewBox="0 0 320 220" role="img" aria-label="Line drawing of a palace facade (illustration, not the actual venue)">
-            <defs>
-              <radialGradient id="lamp" cx="50%" cy="50%" r="50%">
-                <stop offset="0" stop-color="#D6B77D" stop-opacity=".45"/>
-                <stop offset="1" stop-color="#D6B77D" stop-opacity="0"/>
-              </radialGradient>
-            </defs>
-            <circle class="glow" cx="160" cy="178" r="46" fill="url(#lamp)"/>
-            <g fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
-              <path pathLength="1" d="M8 214 H312"/>
-              <path pathLength="1" d="M118 214 V208 H202 V214 M126 208 V202 H194 V208"/>
-              <path pathLength="1" d="M74 202 V100 H246 V202"/>
-              <path pathLength="1" d="M66 100 H254 M70 94 H250"/>
-              <path pathLength="1" d="M72 82 H248"/>
-              <path pathLength="1" d="M138 202 V154 A22 22 0 0 1 182 154 V202"/>
-              <path pathLength="1" d="M145 202 V156 A15 15 0 0 1 175 156 V202"/>
-              <path pathLength="1" d="M128 202 V108 M124 108 H132 M192 202 V108 M188 108 H196"/>
-              <path pathLength="1" d="M86 176 V146 A8 8 0 0 1 102 146 V176 Z M106 176 V146 A8 8 0 0 1 122 146 V176 Z"/>
-              <path pathLength="1" d="M198 176 V146 A8 8 0 0 1 214 146 V176 Z M218 176 V146 A8 8 0 0 1 234 146 V176 Z"/>
-              <path pathLength="1" d="M89 122 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 M109 122 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 M201 122 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 M221 122 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0"/>
-              <path pathLength="1" d="M128 82 V70 H192 V82"/>
-              <path pathLength="1" d="M126 70 C118 48 150 40 160 20 C170 40 202 48 194 70"/>
-              <path pathLength="1" d="M160 20 V11 M160 11 a2.4 2.4 0 1 0 0.01 0"/>
-              <path pathLength="1" d="M76 82 V70 M88 82 V70 M72 70 H92 M74 70 C74 60 82 58 82 52 C82 58 90 60 90 70 M82 52 V46"/>
-              <path pathLength="1" d="M232 82 V70 M244 82 V70 M228 70 H248 M230 70 C230 60 238 58 238 52 C238 58 246 60 246 70 M238 52 V46"/>
-              <path pathLength="1" d="M20 202 V128 H74 M14 128 H74 M18 122 H74"/>
-              <path pathLength="1" d="M246 128 H300 V202 M246 128 H306 M246 122 H302"/>
-              <path pathLength="1" d="M30 186 V160 A7 7 0 0 1 44 160 V186 Z M50 186 V160 A7 7 0 0 1 64 160 V186 Z"/>
-              <path pathLength="1" d="M256 186 V160 A7 7 0 0 1 270 160 V186 Z M276 186 V160 A7 7 0 0 1 290 160 V186 Z"/>
-            </g>
-            <path class="dots" d="M74 88 H246" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="1 5" stroke-linecap="round"/>
-          </svg>
+          <div class="palace" id="palace" role="img" aria-label="Illustration of a palace lit up at night beside the water (not the actual venue)">
+            <img src="assets/decor/palace.svg" alt="" width="400" height="508" loading="lazy">
+            <img class="pal-light" src="assets/decor/palace-light.svg" alt="" width="400" height="508" loading="lazy">
+            <img class="pal-tw a" src="assets/decor/palace-twinkle-a.svg" alt="" width="400" height="508" loading="lazy">
+            <img class="pal-tw b" src="assets/decor/palace-twinkle-b.svg" alt="" width="400" height="508" loading="lazy">
+          </div>
           <img class="venue-photo" id="venuePhoto" alt="" hidden>
         </div>
       </div>
-      <figcaption id="venueCap">Illustration only, not the actual venue. A photograph will be added.</figcaption>
+      <figcaption id="venueCap">An illustration, not the actual venue</figcaption>
     </figure>
 
     <h2 class="venue-name reveal" id="vName">Sri Krishnaveni Palace</h2>
@@ -214,8 +227,11 @@
     </div>
   </section>
 
-  <!-- ── V. A note from the couple, and the guestbook ── -->
-  <section id="message" class="sec note-sec">
+  <!-- ── V. A note from the couple ── -->
+  <section id="message" class="sec note-sec dressed">
+    <div class="swags soft" data-decor aria-hidden="true"><i class="far"></i><i class="wire"></i><i class="glow a"></i><i class="glow b"></i></div>
+    <img class="flowers left" src="assets/decor/flowers.svg" alt="" width="420" height="440" loading="lazy">
+    <img class="flowers right" src="assets/decor/flowers.svg" alt="" width="420" height="440" loading="lazy">
     <div class="sec-head reveal">
       <p class="kicker"><em>V</em><span>With Love</span></p>
     </div>
@@ -224,26 +240,11 @@
       <p id="noteText">After we say our vows, we would love to celebrate with everyone we hold dear. Join us for an evening of laughter, light and togetherness as we begin our forever.</p>
       <footer id="noteFrom">Tanvi &amp; Vignesh</footer>
     </blockquote>
-
-    <form class="guestbook reveal" id="guestbook" novalidate>
-      <h3>The Guestbook</h3>
-      <p class="gb-help">Leave us a wish. It opens in WhatsApp, ready to send.</p>
-      <label class="field">
-        <span>Your name</span>
-        <input id="gbName" name="name" type="text" autocomplete="name" maxlength="60" required>
-      </label>
-      <label class="field">
-        <span>Your wish</span>
-        <textarea id="gbWish" name="wish" rows="3" maxlength="500" required></textarea>
-      </label>
-      <p class="gb-error" id="gbError" role="alert" hidden></p>
-      <button class="btn btn-gold" type="submit">Send your wish</button>
-      <p class="gb-done" id="gbDone" role="status" hidden></p>
-    </form>
   </section>
 
   <!-- ── VI. Closing ── -->
-  <section id="closing" class="sec closing">
+  <section id="closing" class="sec closing dressed" data-decor>
+    <div class="strands" id="closingStrands" aria-hidden="true"></div>
     <div class="closing-mono reveal" aria-hidden="true">
       <svg class="mono" viewBox="0 0 200 260">
         <g class="mono-lines" fill="none" stroke="currentColor" stroke-width="1">
@@ -273,6 +274,7 @@
     </div>
     <p class="closing-meta reveal" id="closingMeta">13 · 02 · 2027 &nbsp;·&nbsp; Chennai</p>
     <a class="to-wedding reveal" id="toWedding" href="../">View our wedding invitation</a>
+    <p class="again reveal"><button id="again" type="button">Open the box again</button></p>
   </section>
 </main>
 

@@ -6,29 +6,29 @@
 
 ## What's on the page
 
-1. **Opening:** velvet curtains part after the T & V monogram draws itself. The opening plays once per phone, and guests can skip it.
+1. **Opening:** a velvet gift box in front of the curtains. A tap unties the bow, the lid lifts and an invitation card rises out. It plays once per phone, opens by itself after 9 seconds, and guests can skip it. **Open the box again** at the bottom of the page replays it.
 2. **Names:** the date and time inside a gold arch.
 3. **Countdown:** counts down to 6 PM India time.
-4. **Venue:** directions in Google Maps, and Save the date for Google, Apple or Outlook calendars.
-5. **Gallery:** black-and-white photos in an editorial layout.
-6. **Note and guestbook:** guests write a wish and it opens in WhatsApp.
+4. **Venue:** an illustrated palace whose lights come on, directions in Google Maps, and Save the date for Google, Apple or Outlook calendars.
+5. **Gallery:** black-and-white photos in an editorial layout. Tapping a photo shows it in colour.
+6. **Note:** a short message from the two of you.
 7. **Thank you:** your names write themselves as a signature.
 
-A bar at the bottom has Directions, Save the date and Share. Music stays off until a guest taps **Music**.
+A bar at the bottom has Directions, Save the date and Share. Music stays off until a guest taps **Music**. Every tap gives off gold sparks and petals, and tapping the palace sets off fireworks. All of this is turned off for guests whose phone is set to reduce motion.
 
 ## Greet a guest by name
 
 Add `?to=` and their name to the link:
 
 ```
-https://designadmin-hub.github.io/wedding-invitation/reception/?to=Priya%20%26%20family
+https://designadmin-hub.github.io/wedding-invitation/reception/?to=Guest%20Name%20%26%20family
 ```
 
-The page then opens with "Dear Priya & family". (`%20` is a space and `%26` is "&".)
+The page then opens with "Dear Guest Name & family". (`%20` is a space and `%26` is "&".)
 
 ## Change the details
 
-Everything is in [`js/config.js`](js/config.js): names, date, time, venue, photos, the note, the WhatsApp number for wishes and optional music.
+Everything is in [`js/config.js`](js/config.js): names, date, time, venue, photos, the note and optional music.
 
 If you change the date, time or venue, also update [`reception.ics`](reception.ics), the calendar file for Apple and Outlook, and the preview text near the top of [`index.html`](index.html). That text is what WhatsApp shows under the link.
 
@@ -38,16 +38,21 @@ If you change the date, time or venue, also update [`reception.ics`](reception.i
 2. List them in `photos` in `js/config.js`:
    ```js
    photos: [
-     { src: "assets/photos/1.webp", alt: "Tanvi and Vignesh by the sea" },
+     { src: "assets/photos/1.webp", focus: "50% 30%", alt: "Tanvi and Vignesh by the sea" },
      "assets/photos/2.webp"
    ]
    ```
+   `focus` is optional. It sets which part stays in view when a frame crops the photo: across, then down.
 
 The photos are shown in black and white. An empty `""` keeps a placeholder frame.
 
 ### Add the venue photo
 
-Put it in `assets`, for example `assets/venue.webp`, and set `venue.photo` in `js/config.js`. Until then the page shows a line drawing labelled as an illustration.
+Put it in `assets`, for example `assets/venue.webp`, and set `venue.photo` in `js/config.js`. Until then the page shows the palace, labelled as an illustration and not the actual venue.
+
+## Decorations
+
+The chandelier, lanterns, fairy lights, flowers, palace and gift box are original drawings in `assets/decor`. The strings of bead lights are drawn by `js/main.js`, which fits their lengths around the arch. They sit at the top of the opening screen, the countdown, the note and the thank-you.
 
 ## Link preview
 

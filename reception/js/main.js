@@ -77,7 +77,7 @@
     vp.onerror = function () { vp.hidden = true; byId("palace").style.display = ""; };
   }
 
-  /* ── Personal greeting: …/reception/?to=Priya ── */
+  /* ── Personal greeting: …/reception/?to=Guest%20Name ── */
   var guest = "";
   try {
     var q = new URLSearchParams(location.search);
@@ -89,7 +89,6 @@
     var cg = byId("curtainGuest");
     cg.textContent = "Dear " + guest;
     cg.hidden = false;
-    byId("gbName").value = guest;
   }
 
   /* ── Gallery: frames built from the photo list ── */
@@ -119,7 +118,8 @@
         var img = new Image();
         img.alt = alt;
         img.decoding = "async";
-        img.loading = i === 0 ? "eager" : "lazy";
+        img.loading = "lazy";
+        if (item.focus) img.style.objectPosition = item.focus;
         img.onerror = function () { pz.replaceChild(ph, img); };
         img.src = src;
         pz.appendChild(img);
@@ -136,11 +136,75 @@
     });
   })();
 
+  /* ── Bead lights: strings that follow the arch in the hero, and a shallow V over the closing ── */
+  var FALL = [1, 0.56, 0.82, 0.44, 0.94, 0.62, 0.76, 0.5];
+  function hang(box, room, chain) {
+    var w = box.clientWidth;
+    var n = Math.max(12, Math.round(w / (w < 640 ? 17 : 26)));
+    if (n % 2) n++; // an even count leaves the centre free
+    // Reuse the strings already hanging, so a second pass adjusts them without restarting their entrance
+    var used = 0;
+    var next = function () { return box.children[used++] || box.appendChild(document.createElement("i")); };
+    for (var i = 0; i <= n; i++) {
+      var x = (i + 0.5) / (n + 1) * w;
+      var side = Math.abs(i - n / 2);
+      if (side < 1 && chain) continue;
+      var el = next();
+      el.className = "";
+      el.style.setProperty("--x", (x / w * 100).toFixed(2) + "%");
+      el.style.setProperty("--h", Math.max(14, room(x, w) * FALL[Math.round(side) % FALL.length]).toFixed(0) + "px");
+      el.style.setProperty("--t", (0.2 + side / n * 1.1).toFixed(2) + "s");
+    }
+    if (chain > 0) { // the chandelier's chain, down to the point of the arch
+      var c = next();
+      c.className = "chain";
+      c.style.setProperty("--x", "50%");
+      c.style.setProperty("--h", chain + "px");
+    }
+    while (box.children.length > used) box.removeChild(box.lastChild);
+  }
+  function hangAll() {
+    var hero = byId("top"), arch = $(".arch"), hs = byId("heroStrands");
+    // Offsets ignore the scroll effect on the hero, so this is right at any scroll position.
+    var top = byId("heroIn").offsetTop + arch.offsetTop;
+    var r = arch.offsetWidth / 2, cx = hero.clientWidth / 2;
+    var lamps = $$(".lantern", hero).filter(function (l) { return l.offsetWidth; });
+    hang(hs, function (x) {
+      var dx = Math.abs(x - cx);
+      var y = dx < r ? top + r - Math.sqrt(r * r - dx * dx) - 26 : top + r * 0.9;
+      lamps.forEach(function (l) {
+        // Strings behind a lantern stop short of it
+        if (Math.abs(x - l.offsetLeft) < l.offsetWidth * 0.8) y = Math.min(y, parseFloat(getComputedStyle(l).paddingTop) * 0.8);
+      });
+      return Math.min(y, hero.clientHeight * 0.4);
+    }, Math.max(1, top - 14));
+    hang(byId("closingStrands"), function (x, w) {
+      return 34 + Math.pow(Math.abs(x - w / 2) / (w / 2), 1.5) * (w < 640 ? 150 : 210);
+    }, 0);
+  }
+  hangAll();
+  // Measure again whenever the hero or its arch changes size (rotation, fonts arriving, window resize)
+  if ("ResizeObserver" in window) {
+    var ro = new ResizeObserver(hangAll);
+    ro.observe(byId("top"));
+    ro.observe($(".arch"));
+  } else {
+    window.addEventListener("resize", hangAll);
+    window.addEventListener("load", hangAll);
+  }
+  // Lights flicker and sway only while they are on screen
+  if (!calm && "IntersectionObserver" in window) {
+    var decorIo = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { e.target.classList.toggle("on", e.isIntersecting); });
+    });
+    $$("[data-decor]").forEach(function (el) { decorIo.observe(el); });
+  }
+
   /* ── Reveal on scroll ── */
-  var revealEls = $$(".reveal, .frame");
+  var revealEls = $$(".reveal, .frame, .flowers");
   function show(el) {
     el.classList.add("in");
-    if (el.classList.contains("closing-mono")) el.classList.add("draw");
+    if (el.classList.contains("closing-mono")) { el.classList.add("draw"); byId("closingStrands").classList.add("in"); }
   }
   if (calm || !("IntersectionObserver" in window)) {
     revealEls.forEach(show);
@@ -152,8 +216,6 @@
     }, { rootMargin: "0px 0px -10% 0px", threshold: 0.12 });
     revealEls.forEach(function (el) { io.observe(el); });
   }
-  // Stagger the venue drawing
-  $$(".palace g path").forEach(function (p, i) { p.style.setProperty("--i", (i * 0.07).toFixed(2) + "s"); });
 
   /* ── Countdown to the start, in India Standard Time ── */
   var countSec = byId("countdown");
@@ -280,47 +342,233 @@
     parallax();
   }
 
-  /* ── Opening: curtain and monogram, once per device ── */
+  /* ── Tap effects: gold sparks, drifting petals and a ring of light wherever a guest taps ── */
+  var fx = (function () {
+    var none = function () {};
+    var c = byId("fx");
+    if (calm || !c || !c.getContext) { if (c) c.style.display = "none"; return { tap: none, fountain: none, firework: none }; }
+    var x = c.getContext("2d");
+    var P = [], raf = 0, last = 0, w = 0, h = 0;
+    var TAU = Math.PI * 2, MAX = 260;
+    var rand = function (a, b) { return a + Math.random() * (b - a); };
+    function canvas(size, draw) {
+      var k = document.createElement("canvas");
+      k.width = k.height = size;
+      draw(k.getContext("2d"), size);
+      return k;
+    }
+    var sparks = ["255,236,190", "240,198,124", "244,190,190"].map(function (rgb) {
+      return canvas(32, function (g) {
+        var r = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+        r.addColorStop(0, "rgba(255,253,246,1)");
+        r.addColorStop(0.22, "rgba(" + rgb + ",.95)");
+        r.addColorStop(1, "rgba(" + rgb + ",0)");
+        g.fillStyle = r;
+        g.fillRect(0, 0, 32, 32);
+      });
+    });
+    var petals = [["#f6dccf", "#d99a96"], ["#d98a98", "#8d3f57"], ["#b9566f", "#6a2540"], ["#f3dcae", "#c79f5c"]].map(function (pair) {
+      return canvas(48, function (g) {
+        var r = g.createLinearGradient(0, 4, 0, 44);
+        r.addColorStop(0, pair[0]);
+        r.addColorStop(1, pair[1]);
+        g.fillStyle = r;
+        g.beginPath();
+        g.moveTo(24, 45);
+        g.bezierCurveTo(4, 34, 6, 8, 19, 4);
+        g.quadraticCurveTo(24, 10, 29, 4);
+        g.bezierCurveTo(42, 8, 44, 34, 24, 45);
+        g.fill();
+      });
+    });
+    function size() {
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = c.clientWidth; h = c.clientHeight;
+      c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+      x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    function add(p) { if (P.length < MAX) { p.t = -(p.wait || 0); P.push(p); } }
+    function go() {
+      if (raf) return;
+      if (c.clientWidth !== w || c.clientHeight !== h) size();
+      last = 0;
+      raf = requestAnimationFrame(frame);
+    }
+    function frame(now) {
+      var dt = Math.min(0.04, (now - (last || now)) / 1000);
+      last = now;
+      x.clearRect(0, 0, w, h);
+      for (var i = P.length - 1; i >= 0; i--) {
+        var p = P[i];
+        p.t += dt;
+        if (p.t < 0) continue;
+        var k = p.t / p.life;
+        if (k >= 1) { P.splice(i, 1); continue; }
+        if (p.kind === "ring") {
+          x.globalAlpha = (1 - k) * 0.8;
+          x.strokeStyle = "#E8CF97";
+          x.lineWidth = 1.6 * (1 - k) + 0.3;
+          x.beginPath();
+          x.arc(p.x, p.y, p.r * (1 - Math.pow(1 - k, 3)), 0, TAU);
+          x.stroke();
+          continue;
+        }
+        var drag = Math.pow(p.drag, dt * 60);
+        p.vx *= drag; p.vy = p.vy * drag + p.g * dt;
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        if (p.kind === "petal") {
+          p.x += Math.sin(p.sway + p.t * 3) * 22 * dt;
+          p.a += p.va * dt;
+          x.globalAlpha = k > 0.65 ? (1 - k) / 0.35 : 1;
+          x.save();
+          x.translate(p.x, p.y);
+          x.rotate(p.a);
+          x.scale(Math.cos(p.sway + p.t * p.flip), 1);
+          x.drawImage(p.img, -p.r, -p.r, p.r * 2, p.r * 2);
+          x.restore();
+        } else {
+          var s = p.r * (1 - k * 0.5) * 2;
+          x.globalAlpha = Math.min(1, (1 - k) * 1.6) * (0.7 + 0.3 * Math.sin(p.t * 28 + p.sway));
+          x.drawImage(p.img, p.x - s / 2, p.y - s / 2, s, s);
+        }
+      }
+      x.globalAlpha = 1;
+      if (P.length) raf = requestAnimationFrame(frame);
+      else { raf = 0; x.clearRect(0, 0, w, h); }
+    }
+    function spark(px, py, a, v, o) {
+      add(Object.assign({ kind: "spark", x: px, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 150, drag: 0.94, r: rand(3, 7), life: rand(0.5, 1), sway: rand(0, TAU), img: sparks[Math.floor(rand(0, 3))] }, o));
+    }
+    function petal(px, py, a, v, o) {
+      add(Object.assign({ kind: "petal", x: px, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 95, drag: 0.955, r: rand(5, 9), life: rand(1.3, 2.2), a: rand(0, TAU), va: rand(-3, 3), flip: rand(2, 6), sway: rand(0, TAU), img: petals[Math.floor(rand(0, 4))] }, o));
+    }
+    return {
+      tap: function (px, py) {
+        var i;
+        add({ kind: "ring", x: px, y: py, r: 34, life: 0.6 });
+        for (i = 0; i < 10; i++) spark(px, py, (i / 10) * TAU + rand(-0.2, 0.2), rand(70, 210));
+        for (i = 0; i < 4; i++) petal(px, py, rand(-Math.PI, 0), rand(60, 170));
+        go();
+      },
+      // Out of the gift box
+      fountain: function (px, py, spread) {
+        var i;
+        for (i = 0; i < 46; i++) spark(px + rand(-spread, spread), py, rand(-2.5, -0.64), rand(180, 620), { life: rand(0.8, 1.7), g: 260, wait: rand(0, 0.5), r: rand(4, 9) });
+        for (i = 0; i < 34; i++) petal(px + rand(-spread, spread), py, rand(-2.5, -0.64), rand(260, 720), { life: rand(2, 3.6), wait: rand(0, 0.7), r: rand(6, 12) });
+        go();
+      },
+      // Over the palace
+      firework: function (px, py, delay) {
+        var n = 26, hue = sparks[Math.floor(rand(0, 3))], v = rand(120, 170);
+        for (var i = 0; i < n; i++) spark(px, py, (i / n) * TAU, i % 2 ? v : v * 0.6, { wait: delay, life: rand(0.9, 1.4), g: 60, r: rand(4, 7), img: i % 2 ? hue : sparks[0] });
+        go();
+      }
+    };
+  })();
+
+  // A tap is a press that didn't turn into a scroll
+  (function taps() {
+    var down = null;
+    function press(target) {
+      var hit = target && target.closest && target.closest("a, button");
+      if (!hit || calm) return;
+      hit.classList.remove("tapped");
+      void hit.offsetWidth;
+      hit.classList.add("tapped");
+      setTimeout(function () { hit.classList.remove("tapped"); }, 800);
+    }
+    if (window.PointerEvent) {
+      document.addEventListener("pointerdown", function (e) { down = e.isPrimary && !e.button ? { x: e.clientX, y: e.clientY, t: Date.now() } : null; }, { passive: true });
+      document.addEventListener("pointercancel", function () { down = null; }, { passive: true });
+      document.addEventListener("pointerup", function (e) {
+        if (!down || Math.abs(e.clientX - down.x) > 12 || Math.abs(e.clientY - down.y) > 12 || Date.now() - down.t > 700) { down = null; return; }
+        down = null;
+        fx.tap(e.clientX, e.clientY);
+        press(e.target);
+      }, { passive: true });
+    }
+    document.addEventListener("click", function (e) {
+      if (window.PointerEvent && e.detail !== 0) return; // already handled above; the rest are keyboard presses
+      var r = e.target.getBoundingClientRect();
+      fx.tap(e.detail ? e.clientX : r.left + r.width / 2, e.detail ? e.clientY : r.top + r.height / 2);
+      press(e.target);
+    });
+  })();
+  // Photographs turn to colour and back
+  $$(".frame").forEach(function (f) {
+    var img = $("img", f);
+    if (img) $(".mask", f).addEventListener("click", function () { f.classList.toggle("colour"); });
+  });
+  // Fireworks over the palace
+  if (!V.photo) {
+    $(".venue-frame").addEventListener("click", function () {
+      var r = this.getBoundingClientRect();
+      [[0.3, 0.24], [0.68, 0.2], [0.5, 0.12]].forEach(function (p, i) {
+        fx.firework(r.left + r.width * p[0], r.top + r.height * p[1], 0.12 + i * 0.28);
+      });
+    });
+  }
+
+  /* ── Opening: a gift box in front of velvet curtains, once per device ── */
   var curtain = byId("curtain");
-  var INTRO_KEY = "tv-reception-intro";
+  var INTRO_KEY = "tv-reception-box";
   function reveal() { doc.classList.add("revealed"); }
   function afterIntro() {
     doc.classList.remove("intro");
     doc.classList.add("no-intro");
     if (curtain && curtain.parentNode) curtain.parentNode.removeChild(curtain);
+    if ("scrollRestoration" in history) history.scrollRestoration = "auto";
     dust.start();
   }
   if (doc.classList.contains("intro") && curtain) {
     try { localStorage.setItem(INTRO_KEY, "1"); } catch (e) { /* private mode: it may play again */ }
     var stage = 0, autoOpen = 0;
-    var openCurtain = function () {
+    var openBox = function () {
       if (stage) return;
       stage = 1;
       clearTimeout(autoOpen);
-      curtain.classList.add("opening");
-      setTimeout(reveal, calm ? 300 : 1000);
-      setTimeout(finish, calm ? 700 : 2700);
+      curtain.classList.add("ready", "open");
+      if (calm) {
+        curtain.classList.add("opening");
+        setTimeout(reveal, 300);
+        setTimeout(finish, 700);
+        return;
+      }
+      setTimeout(function () {
+        if (stage === 2) return;
+        var r = byId("bx").getBoundingClientRect();
+        fx.fountain(r.left + r.width / 2, r.top + r.height * 0.36, r.width * 0.3);
+      }, 1150);
+      setTimeout(function () { if (stage !== 2) curtain.classList.add("opening"); }, 3050);
+      setTimeout(reveal, 3550);
+      setTimeout(finish, 5500);
     };
     var finish = function () {
       if (stage === 2) return;
       stage = 2;
+      clearTimeout(autoOpen);
       reveal();
       afterIntro();
       document.removeEventListener("keydown", onKey);
     };
     var onKey = function (e) {
       if (e.key === "Escape") finish();
-      else if (e.key === "Enter" || e.key === " ") { if (document.activeElement !== byId("skip")) { e.preventDefault(); openCurtain(); } }
+      else if (e.key === "Enter" || e.key === " ") {
+        var at = document.activeElement;
+        if (at !== byId("skip") && at !== byId("bx")) { e.preventDefault(); openBox(); }
+      }
     };
-    var fonts = document.fonts && document.fonts.ready ? Promise.race([document.fonts.ready, wait(900)]) : wait(300);
-    fonts.then(function () {
+    // Show the box once its pictures and the lettering are ready, without waiting too long on a slow line
+    var ready = $$("img", curtain).map(function (i) { return i.decode ? i.decode().catch(function () {}) : null; });
+    if (document.fonts && document.fonts.ready) ready.push(document.fonts.ready);
+    Promise.race([Promise.all(ready), wait(2500)]).then(function () {
       if (stage) return;
-      curtain.classList.add("draw");
-      autoOpen = setTimeout(openCurtain, calm ? 1600 : 3700);
+      curtain.classList.add("ready");
+      autoOpen = setTimeout(openBox, calm ? 3000 : 9000); // opens by itself if nobody taps
     });
     curtain.addEventListener("click", function (e) {
       if (e.target.closest && e.target.closest("#skip")) return;
-      openCurtain();
+      openBox();
     });
     byId("skip").addEventListener("click", function (e) { e.stopPropagation(); finish(); });
     document.addEventListener("keydown", onKey);
@@ -330,6 +578,10 @@
     requestAnimationFrame(function () { requestAnimationFrame(reveal); });
     setTimeout(reveal, 120);
   }
+  byId("again").addEventListener("click", function () {
+    try { localStorage.removeItem(INTRO_KEY); } catch (e) { /* private mode: nothing was saved */ }
+    setTimeout(function () { location.assign(location.pathname + location.search); }, calm ? 0 : 350);
+  });
 
   /* ── Sheet: calendar and share choices ── */
   var sheet = byId("sheet");
@@ -433,7 +685,7 @@
     }
   });
 
-  /* ── Bottom bar: appears once the hero scrolls away, steps aside for the keyboard ── */
+  /* ── Bottom bar: appears once the hero scrolls away ── */
   var dock = byId("dock");
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(function (entries) {
@@ -441,37 +693,6 @@
     }, { threshold: [0, 0.55, 1] }).observe(byId("top"));
   } else {
     dock.classList.add("show");
-  }
-  document.addEventListener("focusin", function (e) { if (e.target.matches && e.target.matches("input, textarea")) dock.classList.add("hush"); });
-  document.addEventListener("focusout", function (e) { if (e.target.matches && e.target.matches("input, textarea")) dock.classList.remove("hush"); });
-
-  /* ── Guestbook: a wish, sent through WhatsApp ── */
-  var gb = byId("guestbook");
-  if (R.guestbook === false) {
-    gb.hidden = true;
-  } else {
-    gb.addEventListener("submit", function (e) {
-      e.preventDefault();
-      var name = byId("gbName").value.trim();
-      var wish = byId("gbWish").value.trim();
-      var err = byId("gbError");
-      if (!name || !wish) {
-        err.textContent = !name ? "Please add your name." : "Please write a wish.";
-        err.hidden = false;
-        (!name ? byId("gbName") : byId("gbWish")).focus();
-        return;
-      }
-      err.hidden = true;
-      var num = String(R.whatsapp || "").replace(/\D/g, "");
-      var msg = "Dear " + names + ",\n\n" + wish + "\n\nWith love, " + name;
-      var url = "https://wa.me/" + num + "?text=" + enc(msg);
-      var win = window.open(url, "_blank");
-      if (win) { try { win.opener = null; } catch (x) { /* ignore */ } }
-      else location.href = url;
-      var done = byId("gbDone");
-      done.textContent = "Thank you, " + name + ". WhatsApp is opening with your wish: just tap send.";
-      done.hidden = false;
-    });
   }
 
   /* ── Music: off until a guest turns it on ── */

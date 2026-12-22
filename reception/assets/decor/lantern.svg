@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 186" width="100" height="186"><defs>
+<linearGradient id="g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7d5c2c"/><stop offset=".28" stop-color="#e8cf97"/><stop offset=".5" stop-color="#fff3d6"/><stop offset=".7" stop-color="#d6b77d"/><stop offset="1" stop-color="#6e4f25"/></linearGradient>
+<linearGradient id="gv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e3b6"/><stop offset=".5" stop-color="#d6b77d"/><stop offset="1" stop-color="#8a6632"/></linearGradient>
+<radialGradient id="l" cx=".5" cy=".6" r=".62"><stop offset="0" stop-color="#fffbe9"/><stop offset=".35" stop-color="#ffdf98"/><stop offset=".75" stop-color="#d98f4c"/><stop offset="1" stop-color="#8d3d3a"/></radialGradient></defs>
+<circle cx="50" cy="7" r="5.500" fill="none" stroke="url(#gv)" stroke-width="2"/>
+<path d="M47 12h6v7h-6z" fill="url(#g)"/>
+<path d="M50 17C52 30 74 34 80 54H20C26 34 48 30 50 17Z" fill="url(#g)"/>
+<path d="M50 20C45 32 38 40 36 54M50 20C55 32 62 40 64 54" fill="none" stroke="#7d5c2c" stroke-width=".9" opacity=".8"/>
+<path d="M15 54h70l-4 8H19z" fill="url(#g)"/>
+<path d="M21 62h58l-6 70H27z" fill="url(#l)"/>
+<g fill="none" stroke="url(#gv)" stroke-width="2"><path d="M21 62l6 70M79 62l-6 70M40 62l2 70M60 62l-2 70"/></g>
+<g fill="none" stroke="#c99a56" stroke-width="1.400">
+<path d="M24.500 100C24.500 84 32 80 32.500 71 33 80 41 84 41 100M42 100C42 84 49.500 80 50 71 50.500 80 58 84 58 100M59 100C59 84 67 80 67.500 71 68 80 75.500 84 75.500 100"/>
+<path d="M24.500 100H75.500M26 116H74M33.800 100l-7.800 16M33.800 100l8 16M50 100l-8 16M50 100l8 16M66.200 100l-8 16M66.200 100l7.800 16"/></g>
+<path d="M23 132h54l4 8H19z" fill="url(#g)"/><path d="M30 140h40c-3 9-12 11-20 11s-17-2-20-11z" fill="url(#g)"/>
+<path d="M47 151h6v4h-6z" fill="url(#g)"/><circle cx="50" cy="158" r="3.400" fill="#efd6a4"/>
+<path d="M50 162C52 170 55 174 55 179A5 5 0 0 1 45 179C45 174 48 170 50 162Z" fill="#f3dcae"/><path d="M50 164V183M46 178L50 169 54 178" stroke="#fffaf0" stroke-width=".6" fill="none"/></svg>
