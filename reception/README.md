@@ -11,10 +11,9 @@
 3. **Countdown:** counts down to 6 PM India time.
 4. **Venue:** an illustrated South Indian style hall whose lights come on, directions in Google Maps, and Save the date for Google, Apple or Outlook calendars.
 5. **Gallery:** black-and-white photos in an editorial layout. Tapping a photo shows it in colour.
-6. **Note:** a short message from the two of you.
-7. **Thank you:** your names write themselves as a signature.
+6. **Thank you:** your names write themselves as a signature.
 
-A bar at the bottom has Directions, Save the date and Share. Music stays off until a guest taps **Music**. Every tap gives off gold sparks and petals, and tapping the hall sets off fireworks. All of this is turned off for guests whose phone is set to reduce motion.
+A bar at the bottom has Directions, Save the date and Share. Music stays off until a guest taps **Music**; it is an original waltz for piano and strings, written for this page (the score is `tools/tune.js`, and `node tools/render-music.js` records it again after a change). Every tap gives off gold sparks and petals, and tapping the hall sets off fireworks. All of this is turned off for guests whose phone is set to reduce motion.
 
 ## Greet a guest by name
 
@@ -28,7 +27,7 @@ The page then opens with "Dear Guest Name & family". (`%20` is a space and `%26`
 
 ## Change the details
 
-Everything is in [`js/config.js`](js/config.js): names, date, time, venue, photos, the note and optional music.
+Everything is in [`js/config.js`](js/config.js): names, date, time, venue, photos and optional music.
 
 If you change the date, time or venue, also update [`reception.ics`](reception.ics), the calendar file for Apple and Outlook, and the preview text near the top of [`index.html`](index.html). That text is what WhatsApp shows under the link.
 
@@ -52,7 +51,7 @@ Put it in `assets`, for example `assets/venue.webp`, and set `venue.photo` in `j
 
 ## Decorations
 
-The chandelier, lanterns, fairy lights, flowers, hall and reception card are original drawings in `assets/decor`. The strings of bead lights are drawn by `js/main.js`, which fits their lengths around the arch. They sit at the top of the opening screen, the countdown, the note and the thank-you.
+The chandelier, lanterns, fairy lights, hall and reception card are original drawings in `assets/decor`. The strings of bead lights are drawn by `js/main.js`, which fits their lengths around the arch. They sit at the top of the opening screen, the countdown and the thank-you.
 
 ## Link preview
 

@@ -35,24 +35,18 @@ window.RECEPTION = {
   photos: [
     { src: "assets/photos/1.webp", focus: "75% 50%", alt: "Tanvi and Vignesh smiling in front of a wall of bougainvillea" },
     { src: "assets/photos/2.webp", focus: "50% 50%", alt: "Tanvi and Vignesh hugging, cheek to cheek" },
-    { src: "assets/photos/3.webp", focus: "100% 50%", alt: "Vignesh pulling a funny face as Tanvi laughs" },
+    { src: "assets/photos/3.webp", focus: "50% 30%", alt: "Tanvi sticking her tongue out as Vignesh winks" },
     { src: "assets/photos/4.webp", focus: "50% 35%", alt: "Tanvi and Vignesh smiling at a table under a wooden roof" },
     { src: "assets/photos/5.webp", focus: "50% 0%", alt: "Tanvi and Vignesh smiling, heads together" }
   ],
 
-  // The note from the couple.
-  message: "After we say our vows, we would love to celebrate with everyone we hold dear. Join us for an evening of laughter, light and togetherness as we begin our forever.",
-
   // The closing words, after "Thank you".
   thanks: "for being part of our story. We can't wait to celebrate this evening with you.",
 
-  // Optional: an MP3 in the assets folder, e.g. "assets/music.mp3". Left empty, the Music button plays
-  // a soft synthesised instrumental. Music is always off until a guest turns it on.
-  music: "",
+  // The Music button's MP3: an original waltz for piano and strings, written for this page. It is always off
+  // until a guest turns it on. Leave this empty to take the Music button away.
+  music: "assets/music/an-evening-of-forever.mp3",
 
   // The address of this page once it is online. Used when guests share the invitation and in the calendar entry.
-  url: "https://designadmin-hub.github.io/wedding-invitation/reception/",
-
-  // The link at the bottom to the wedding invitation. Empty "" hides it.
-  weddingLink: "../"
+  url: "https://designadmin-hub.github.io/wedding-invitation/reception/"
 };

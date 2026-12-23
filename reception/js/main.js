@@ -55,8 +55,6 @@
   setText("vTime", timeText);
   byId("vMap").href = mapUrl;
   byId("dDir").href = mapUrl;
-  setText("noteText", R.message);
-  setText("noteFrom", names);
   setText("thanksText", R.thanks);
   setText("sigText", names);
   byId("signature").setAttribute("aria-label", "Signed, " + names);
@@ -64,8 +62,6 @@
   $$("[data-mono=one]").forEach(function (t) { t.textContent = couple.one.charAt(0); });
   $$("[data-mono=two]").forEach(function (t) { t.textContent = couple.two.charAt(0); });
   $$("[data-roman]").forEach(function (t) { t.textContent = roman(parts.day) + " · " + roman(parts.month) + " · " + roman(parts.year); });
-  if (R.weddingLink) byId("toWedding").href = R.weddingLink;
-  else byId("toWedding").hidden = true;
 
   if (V.photo) {
     var vp = byId("venuePhoto");
@@ -201,7 +197,7 @@
   }
 
   /* ── Reveal on scroll ── */
-  var revealEls = $$(".reveal, .frame, .flowers");
+  var revealEls = $$(".reveal, .frame");
   function show(el) {
     el.classList.add("in");
     if (el.classList.contains("closing-mono")) { el.classList.add("draw"); byId("closingStrands").classList.add("in"); }
@@ -387,6 +383,8 @@
       c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
       x.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
+    // Petals may still be falling when the phone is turned or the window changes size
+    window.addEventListener("resize", function () { if (raf) size(); });
     function add(p) { if (P.length < MAX) { p.t = -(p.wait || 0); P.push(p); } }
     function go() {
       if (raf) return;
@@ -414,7 +412,11 @@
           continue;
         }
         var drag = Math.pow(p.drag, dt * 60);
-        p.vx *= drag; p.vy = p.vy * drag + p.g * dt;
+        p.vx *= drag;
+        if (p.fall) { // thrown wide: rises freely, then drifts down no faster than p.fall
+          p.vy = Math.min(p.vy + p.g * dt, p.fall);
+          if (p.y > h + 30 || p.x < -40 || p.x > w + 40) { P.splice(i, 1); continue; }
+        } else p.vy = p.vy * drag + p.g * dt;
         p.x += p.vx * dt; p.y += p.vy * dt;
         if (p.kind === "petal") {
           p.x += Math.sin(p.sway + p.t * 3) * 22 * dt;
@@ -442,19 +444,26 @@
     function petal(px, py, a, v, o) {
       add(Object.assign({ kind: "petal", x: px, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 95, drag: 0.955, r: rand(5, 9), life: rand(1.3, 2.2), a: rand(0, TAU), va: rand(-3, 3), flip: rand(2, 6), sway: rand(0, TAU), img: petals[Math.floor(rand(0, 4))] }, o));
     }
+    // Petals flung in every direction, the same throw as on the wedding invitation
+    function fling(px, py, n, o) {
+      for (var i = 0; i < n; i++) {
+        var a = rand(0, TAU), v = rand(120, 540);
+        petal(px, py, a, 0, Object.assign({ vx: Math.cos(a) * v, vy: Math.sin(a) * v - 240, g: 144, drag: 0.985, fall: rand(135, 185), life: rand(4, 6) }, o));
+      }
+    }
     return {
       tap: function (px, py) {
         var i;
         add({ kind: "ring", x: px, y: py, r: 34, life: 0.6 });
         for (i = 0; i < 10; i++) spark(px, py, (i / 10) * TAU + rand(-0.2, 0.2), rand(70, 210));
-        for (i = 0; i < 4; i++) petal(px, py, rand(-Math.PI, 0), rand(60, 170));
+        fling(px, py, 16);
         go();
       },
-      // Out of the gift box
+      // Out of the card as its doors part
       fountain: function (px, py, spread) {
         var i;
         for (i = 0; i < 46; i++) spark(px + rand(-spread, spread), py, rand(-2.5, -0.64), rand(180, 620), { life: rand(0.8, 1.7), g: 260, wait: rand(0, 0.5), r: rand(4, 9) });
-        for (i = 0; i < 34; i++) petal(px + rand(-spread, spread), py, rand(-2.5, -0.64), rand(260, 720), { life: rand(2, 3.6), wait: rand(0, 0.7), r: rand(6, 12) });
+        for (i = 0; i < 40; i++) fling(px + rand(-spread, spread), py, 1, { wait: rand(0, 0.6), r: rand(6, 11) });
         go();
       },
       // Over the hall
@@ -699,124 +708,34 @@
 
   /* ── Music: off until a guest turns it on ── */
   var music = (function () {
-    var ctx = null, master = null, verb = null, sched = 0, nextT = 0, step = 0, on = false, audio = null;
-    var mf = function (m) { return 440 * Math.pow(2, (m - 69) / 12); };
-    // A slow, warm progression: Dmaj9 – Bm9 – Gmaj7 – Asus
-    var chords = [
-      [38, 57, 62, 64, 66, 69],
-      [35, 54, 57, 61, 62, 66],
-      [31, 55, 59, 62, 66, 69],
-      [33, 52, 57, 59, 62, 64]
-    ];
-    var arp = [0, 2, 4, 3, 5, 3, 4, 2];
-    var BEAT = 0.82, BAR = BEAT * 8;
-
-    function impulse(seconds) {
-      var rate = ctx.sampleRate, len = Math.floor(rate * seconds);
-      var buf = ctx.createBuffer(2, len, rate);
-      for (var ch = 0; ch < 2; ch++) {
-        var d = buf.getChannelData(ch);
-        for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2);
-      }
-      return buf;
-    }
-    function setup() {
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return false;
-      ctx = new AC();
-      master = ctx.createGain();
-      master.gain.value = 0;
-      var tone = ctx.createBiquadFilter();
-      tone.type = "lowpass";
-      tone.frequency.value = 3200;
-      master.connect(tone);
-      tone.connect(ctx.destination);
-      verb = ctx.createConvolver();
-      verb.buffer = impulse(3.8);
-      var wet = ctx.createGain();
-      wet.gain.value = 0.55;
-      verb.connect(wet);
-      wet.connect(master);
-      return true;
-    }
-    function voice(freq, t, dur, peak, type, attack, toVerb) {
-      var o = ctx.createOscillator();
-      var gn = ctx.createGain();
-      o.type = type;
-      o.frequency.value = freq;
-      gn.gain.setValueAtTime(0.0001, t);
-      gn.gain.linearRampToValueAtTime(peak, t + attack);
-      gn.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      o.connect(gn);
-      gn.connect(master);
-      if (toVerb) gn.connect(verb);
-      o.start(t);
-      o.stop(t + dur + 0.1);
-    }
-    function pad(chord, t) {
-      for (var i = 1; i < chord.length - 1; i++) {
-        var f = mf(chord[i]);
-        voice(f, t, BAR + 2.6, 0.028, "sine", 2.2, true);
-        voice(f * 1.003, t, BAR + 2.6, 0.012, "triangle", 2.6, true);
-      }
-      voice(mf(chord[0]), t, BAR + 1.5, 0.06, "sine", 1.2, false);
-    }
-    function pluck(m, t, vel) {
-      var f = mf(m);
-      voice(f, t, 3.2, 0.06 * vel, "sine", 0.008, true);
-      voice(f * 2, t, 1.4, 0.016 * vel, "sine", 0.006, true);
-      voice(f * 3, t, 0.6, 0.006 * vel, "triangle", 0.004, false);
-    }
-    function schedule() {
-      while (nextT < ctx.currentTime + 0.8) {
-        var bar = Math.floor(step / 8);
-        var chord = chords[bar % chords.length];
-        var beat = step % 8;
-        if (beat === 0) pad(chord, nextT);
-        // A gentle arpeggio an octave up, with rests so it breathes
-        if (!(bar % 2 === 1 && (beat === 5 || beat === 7))) {
-          var note = chord[1 + (arp[beat] % (chord.length - 1))] + 12;
-          pluck(note, nextT + (beat % 2 ? 0.03 : 0), beat === 0 ? 1 : 0.72);
-        }
-        nextT += BEAT;
-        step++;
-      }
-    }
+    var audio = null, on = false, fading = 0;
     function play() {
-      if (R.music) {
-        if (!audio) { audio = new Audio(R.music); audio.loop = true; audio.volume = 0.6; }
-        return audio.play().then(function () { return true; });
-      }
-      if (!ctx && !setup()) return Promise.resolve(false);
-      return Promise.resolve(ctx.resume()).then(function () {
-        var t = ctx.currentTime;
-        master.gain.cancelScheduledValues(t);
-        master.gain.setValueAtTime(master.gain.value, t);
-        master.gain.linearRampToValueAtTime(0.9, t + 2.5);
-        nextT = t + 0.15;
-        clearInterval(sched);
-        sched = setInterval(schedule, 200);
-        schedule();
-        return true;
-      });
+      if (!audio) { audio = new Audio(R.music); audio.loop = true; } // nothing is downloaded before the first tap
+      clearInterval(fading);
+      audio.volume = 0.85;
+      return audio.play().then(function () { return on; });
     }
     function pause() {
-      if (audio) { audio.pause(); return; }
-      if (!ctx) return;
-      var t = ctx.currentTime;
-      master.gain.cancelScheduledValues(t);
-      master.gain.setValueAtTime(master.gain.value, t);
-      master.gain.linearRampToValueAtTime(0, t + 0.9);
-      clearInterval(sched);
-      setTimeout(function () { if (!on && ctx) ctx.suspend(); }, 1100);
+      clearInterval(fading);
+      fading = setInterval(function () {
+        var v = audio.volume - 0.07;
+        if (v > 0.05 && !document.hidden) { audio.volume = v; if (audio.volume <= v + 0.01) return; } // iPhones keep their own volume: just stop
+        clearInterval(fading);
+        audio.pause();
+      }, 40);
     }
     return {
-      toggle: function () { on = !on; return on ? play().then(function (ok) { on = !!ok; return on; }, function () { on = false; return false; }) : (pause(), Promise.resolve(false)); },
-      hide: function () { if (on) pause(); },
+      toggle: function () {
+        on = !on;
+        if (!on) { pause(); return Promise.resolve(false); }
+        return play().catch(function () { on = false; return false; });
+      },
+      hide: function () { if (on) { clearInterval(fading); audio.pause(); } },
       back: function () { if (on) play().catch(function () {}); }
     };
   })();
   var mBtn = byId("music");
+  mBtn.hidden = !R.music;
   mBtn.addEventListener("click", function () {
     music.toggle().then(function (playing) {
       mBtn.setAttribute("aria-pressed", String(playing));

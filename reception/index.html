@@ -39,7 +39,7 @@
     d.classList.add("js");
     try { seen = localStorage.getItem("tv-reception-card") === "1"; } catch (e) {}
     if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) d.classList.add("calm");
-    var deep = /^#(countdown|venue|gallery|message|closing)$/.test(location.hash);
+    var deep = /^#(countdown|venue|gallery|closing)$/.test(location.hash);
     d.classList.add(seen || deep ? "no-intro" : "intro");
     // After "Open the card again" the page must start at the top, not where the guest was reading
     if (!seen && !deep && "scrollRestoration" in history) history.scrollRestoration = "manual";
@@ -237,22 +237,7 @@
     </div>
   </section>
 
-  <!-- ── V. A note from the couple ── -->
-  <section id="message" class="sec note-sec dressed">
-    <div class="swags soft" data-decor aria-hidden="true"><i class="far"></i><i class="wire"></i><i class="glow a"></i><i class="glow b"></i></div>
-    <img class="flowers left" src="assets/decor/flowers.svg" alt="" width="420" height="440" loading="lazy">
-    <img class="flowers right" src="assets/decor/flowers.svg" alt="" width="420" height="440" loading="lazy">
-    <div class="sec-head reveal">
-      <p class="kicker"><em>V</em><span>With Love</span></p>
-    </div>
-    <blockquote class="note reveal">
-      <span class="quote-mark" aria-hidden="true">&ldquo;</span>
-      <p id="noteText">After we say our vows, we would love to celebrate with everyone we hold dear. Join us for an evening of laughter, light and togetherness as we begin our forever.</p>
-      <footer id="noteFrom">Tanvi &amp; Vignesh</footer>
-    </blockquote>
-  </section>
-
-  <!-- ── VI. Closing ── -->
+  <!-- ── V. Closing ── -->
   <section id="closing" class="sec closing dressed" data-decor>
     <div class="strands" id="closingStrands" aria-hidden="true"></div>
     <div class="closing-mono reveal" aria-hidden="true">
@@ -273,7 +258,7 @@
         <text class="mono-date" x="100" y="228" text-anchor="middle" data-roman>XIII · II · MMXXVII</text>
       </svg>
     </div>
-    <p class="kicker reveal"><em>VI</em><span>Thank You</span></p>
+    <p class="kicker reveal"><em>V</em><span>Thank You</span></p>
     <h2 class="thanks reveal">Thank <em>you</em></h2>
     <p class="thanks-text reveal" id="thanksText">for being part of our story. We can't wait to celebrate this evening with you.</p>
     <div class="signature reveal" id="signature" role="img" aria-label="Signed, Tanvi &amp; Vignesh">
@@ -283,7 +268,6 @@
       </svg>
     </div>
     <p class="closing-meta reveal" id="closingMeta">13 · 02 · 2027 &nbsp;·&nbsp; Chennai</p>
-    <a class="to-wedding reveal" id="toWedding" href="../">View our wedding invitation</a>
     <p class="again reveal"><button id="again" type="button">Open the card again</button></p>
   </section>
 </main>
