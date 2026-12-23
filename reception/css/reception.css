@@ -175,11 +175,21 @@ main { position: relative; z-index: 2; }
 @keyframes pop { 35% { transform: translateY(-5px) scale(1.22); } 70% { transform: scale(.94); } 100% { transform: none; } }
 
 /* ─────────────────────────────────────────────
-   I. Opening: a velvet gift box in front of the curtains
+   I. Opening: a reception card in front of the curtains. Its two doors and the two
+   curtains part from the middle on the same clock (--part) and the same easing (--silk).
    ───────────────────────────────────────────── */
 .curtain { display: none; }
 html.intro:not(.revealed), html.intro:not(.revealed) body { overflow: hidden; }
+/* With a mouse, keep the scrollbar's space so the page doesn't shift sideways when scrolling starts */
+@media (hover: hover) and (pointer: fine) {
+  html.intro:not(.revealed) { overflow-y: scroll; }
+  html.intro:not(.revealed) body { height: 100vh; }
+}
+/* The page gets ready as the doors start to move, but holds its entrance until there is a gap to see it through */
+html { --wait: 0s; }
+html.intro { --wait: .75s; }
 html.intro .curtain {
+  --part: 2.4s;
   display: block;
   position: fixed;
   top: 0; right: 0; bottom: 0; left: 0;
@@ -195,7 +205,7 @@ html.intro .curtain {
   top: 0; bottom: 0;
   width: 50.5%;
   will-change: transform;
-  transition: transform 2.3s var(--silk), opacity .9s ease 1.6s;
+  transition: transform var(--part) var(--silk), opacity .8s ease 1.6s;
   background:
     linear-gradient(180deg, rgba(14, 3, 8, .62) 0%, rgba(14, 3, 8, 0) 20%, rgba(14, 3, 8, 0) 64%, rgba(14, 3, 8, .66) 100%),
     repeating-linear-gradient(90deg,
@@ -214,8 +224,8 @@ html.intro .curtain {
   position: absolute;
   top: 0; bottom: 0;
   width: 3px;
-  /* fades out behind the monogram so the seam doesn't cut through it */
-  background: linear-gradient(180deg, var(--gold) 0%, rgba(214, 183, 125, .55) 24%, rgba(214, 183, 125, 0) 33%, rgba(214, 183, 125, 0) 75%, rgba(214, 183, 125, .55) 84%, var(--gold) 100%);
+  /* fades out behind the card */
+  background: linear-gradient(180deg, var(--gold) 0%, rgba(214, 183, 125, .5) 9%, rgba(214, 183, 125, 0) 15%, rgba(214, 183, 125, 0) 88%, rgba(214, 183, 125, .5) 94%, var(--gold) 100%);
   box-shadow: 0 0 18px rgba(214, 183, 125, .2);
 }
 .drape-l::after { right: 0; }
@@ -229,19 +239,20 @@ html.intro .curtain {
     repeating-linear-gradient(90deg, #2e0d1b 0, #4f1830 12px, #2e0d1b 24px);
   border-bottom: 1px solid var(--gold);
   box-shadow: 0 12px 30px rgba(0, 0, 0, .55);
-  transition: transform 1.4s var(--silk) .3s;
+  transition: transform var(--part) var(--silk);
 }
 
-/* Darkens the velvet so the box holds the light */
+/* Darkens the velvet so the card holds the light */
 .curtain-shade {
   position: absolute;
   top: 0; right: 0; bottom: 0; left: 0;
-  background: radial-gradient(62% 46% at 50% 56%, rgba(120, 50, 72, .3), rgba(24, 7, 15, .74) 70%, rgba(16, 4, 10, .9));
+  background: radial-gradient(90% 62% at 50% 52%, rgba(150, 66, 92, .24), rgba(24, 7, 15, .34) 62%, rgba(16, 4, 10, .66));
   transition: opacity 1.1s ease;
 }
 
-.bx-stage {
-  --u: calc(min(72vw, 330px, 41vh) / 320);
+.gate-defs { position: absolute; }
+.gate-stage {
+  --w: min(40vw, 176px, 20.5vh); /* one door; the card is twice as wide */
   position: absolute;
   top: 0; right: 0; bottom: 0; left: 0;
   z-index: 2;
@@ -249,15 +260,15 @@ html.intro .curtain {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: calc(40px + var(--safe-t)) 24px 0;
+  padding: calc(78px + var(--safe-t)) 0 max(0px, calc((100vh - 640px) * .2)); /* clear of Skip intro */
   text-align: center;
   opacity: 0;
   transition: opacity 1.1s ease;
 }
-.curtain.ready .bx-stage { opacity: 1; }
-.bx-top { min-height: 58px; margin-bottom: 34px; display: flex; flex-direction: column; justify-content: flex-end; gap: 14px; transition: opacity .5s ease; }
-.curtain-guest { margin: 0; font: italic 400 1.6rem/1.2 var(--serif); color: var(--ivory); }
-.bx-line {
+.curtain.ready .gate-stage { opacity: 1; }
+.gate-top { min-height: 12px; margin-bottom: calc(var(--w) * .14); display: flex; flex-direction: column; gap: 12px; transition: opacity .4s ease; }
+.curtain-guest { margin: 0; padding: 0 20px; font: italic 400 clamp(1.3rem, 6.4vw, 1.7rem)/1.15 var(--serif); color: var(--ivory); }
+.gate-line {
   margin: 0;
   padding-left: .42em;
   font: 600 11px/1 var(--sans);
@@ -265,131 +276,128 @@ html.intro .curtain {
   text-transform: uppercase;
   color: var(--gold);
 }
-.bx {
+.gate {
   position: relative;
   display: block;
-  width: calc(var(--u) * 320);
-  height: calc(var(--u) * 286);
+  flex: none;
+  width: calc(var(--w) * 2);
+  height: calc(var(--w) * 3);
   padding: 0;
   border: 0;
   background: none;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.bx:focus-visible { outline-offset: 14px; }
-.bx span, .bx img { display: block; }
-.bx img { max-width: none; }
-.bx-body { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
-.bx-shadow {
+.gate:focus-visible { outline-offset: 10px; }
+.gate span, .gate img { display: block; }
+.gate-shadow {
   position: absolute;
-  left: -14%; right: -14%; bottom: calc(var(--u) * -26);
-  height: calc(var(--u) * 58);
-  background: radial-gradient(closest-side, rgba(8, 1, 4, .85), rgba(8, 1, 4, .4) 55%, transparent);
+  top: 3%; right: -5%; bottom: -5%; left: -5%;
+  border-radius: 999px 999px 0 0;
+  background: rgba(12, 2, 7, .5);
+  box-shadow: 0 0 40px 26px rgba(12, 2, 7, .5);
+  transition: opacity .9s ease;
 }
-.bx-back { position: absolute; left: 0; bottom: calc(var(--u) * 192); width: 100%; height: auto; }
-.bx-rays {
+/* Light behind the doors, first seen through the gap between them */
+.gate-light {
   position: absolute;
-  left: 50%; bottom: calc(var(--u) * -20);
-  width: calc(var(--u) * 640); height: calc(var(--u) * 640);
-  margin-left: calc(var(--u) * -320);
-  background: radial-gradient(closest-side, rgba(255, 238, 196, .95), rgba(248, 206, 128, .46) 36%, rgba(214, 183, 125, .14) 66%, transparent);
+  top: -12%; right: -40%; bottom: -12%; left: -40%;
+  background: radial-gradient(closest-side, rgba(255, 228, 164, 1), rgba(255, 200, 110, .86) 24%, rgba(238, 146, 72, .4) 54%, rgba(206, 96, 66, .12) 78%, rgba(206, 96, 66, 0));
   opacity: 0;
-  transform: scale(.3);
-  pointer-events: none;
+  transform: scale(.6, .8);
 }
-/* The card waits below the front edge; the slot hides whatever is still inside the box */
-.bx-slot {
+@keyframes gate-bloom {
+  0% { opacity: 0; transform: scale(.6, .8); }
+  24% { opacity: 1; }
+  44% { opacity: .62; }
+  62% { opacity: .2; }
+  84%, 100% { opacity: 0; transform: scale(1.8, 1.4); }
+}
+.gate-card { position: absolute; top: 0; right: 0; bottom: 0; left: 0; -webkit-perspective: 1100px; perspective: 1100px; }
+.gate-half {
   position: absolute;
-  left: 0; right: 0; bottom: calc(var(--u) * 10);
-  height: calc(var(--u) * 620);
+  top: 0; bottom: 0;
+  width: 50%;
+  -webkit-transform-style: preserve-3d;
+  transform-style: preserve-3d;
+  transition: transform var(--part) var(--silk);
+}
+.gate-half.l { left: 0; }
+.gate-half.r { right: 0; }
+.gate-door {
+  position: absolute;
+  top: 0; right: 0; bottom: 0; left: 0;
+  -webkit-transform-style: preserve-3d;
+  transform-style: preserve-3d;
+  transition: transform var(--part) var(--silk);
+}
+.gate-half.l .gate-door { transform-origin: 0 50%; }
+.gate-half.r .gate-door { transform-origin: 100% 50%; }
+.gate-front, .gate-back {
+  position: absolute;
+  top: 0; right: 0; bottom: 0; left: 0;
   overflow: hidden;
-  pointer-events: none;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
 }
-.bx-card {
-  position: absolute;
-  left: 50%; bottom: 0;
-  width: calc(var(--u) * 204); height: calc(var(--u) * 280);
-  margin-left: calc(var(--u) * -102);
-  padding-top: calc(var(--u) * 20);
-  background:
-    linear-gradient(160deg, rgba(255, 255, 255, .7), rgba(255, 255, 255, 0) 46%),
-    linear-gradient(180deg, #fbf3e7, #f1dfc8);
-  box-shadow: 0 0 calc(var(--u) * 30) rgba(20, 5, 11, .4);
-  transform: translateY(calc(var(--u) * 104));
-}
-.bx-card::before {
+.gate-back { transform: rotateY(180deg); }
+.gate-half.l .gate-front, .gate-half.r .gate-back { border-top-left-radius: var(--w); }
+.gate-half.r .gate-front, .gate-half.l .gate-back { border-top-right-radius: var(--w); }
+.gate img { width: 100%; height: 100%; }
+.gate-half.r .gate-front img, .gate-half.l .gate-back img { transform: scaleX(-1); }
+/* The page darkens as it turns away from us */
+.gate-front::before {
   content: "";
   position: absolute;
-  top: calc(var(--u) * 7); right: calc(var(--u) * 7); bottom: calc(var(--u) * 7); left: calc(var(--u) * 7);
-  border: 1px solid #b98f52;
-  outline: 1px solid rgba(185, 143, 82, .45);
-  outline-offset: -4px;
+  z-index: 2;
+  top: 0; right: 0; bottom: 0; left: 0;
+  background: linear-gradient(90deg, rgba(52, 14, 26, .5), rgba(52, 14, 26, .22));
+  opacity: 0;
+  transition: opacity var(--part) var(--silk);
 }
-.bx-card .mono { position: relative; display: block; width: calc(var(--u) * 154); margin: 0 auto; color: #a87d3f; }
-.bx-card .mono .mono-lines path { stroke-dasharray: none !important; }
-.bx-card .mono .mono-t, .bx-card .mono .mono-v { stroke: none !important; fill-opacity: 1 !important; }
-.bx-card .mono .mono-t { fill: var(--burgundy); }
-.bx-card .mono .mono-v { fill: #a87d3f; }
-.bx-card .mono .mono-amp, .bx-card .mono .mono-date { opacity: 1 !important; fill: var(--rose); }
-.bx-card-cap {
-  position: relative;
-  margin-top: calc(var(--u) * 14);
-  padding-left: .24em;
-  font: 600 calc(var(--u) * 8.4)/1 var(--sans);
-  letter-spacing: .24em;
+.gate-mono {
+  position: absolute;
+  top: 35.2%; left: 0;
+  width: 93%;
+  font: 400 calc(var(--w) * .68)/1 var(--serif);
+  color: var(--burgundy);
+}
+.gate-half.r .gate-mono { left: 5%; font-style: italic; color: #a5752f; }
+.gate-word {
+  position: absolute;
+  top: 60.6%; left: 24%; right: 7.5%;
+  font: 600 calc(var(--w) * .066)/1 var(--sans);
+  letter-spacing: .22em;
+  text-indent: .22em;
   text-transform: uppercase;
   color: var(--burgundy);
 }
-.bx-front { position: absolute; left: 0; bottom: 0; width: 100%; overflow: hidden; }
-.bx-front img, .bx-lid > img { width: 100%; height: auto; }
-.bx-seal {
+.gate-half.r .gate-word { left: 7.5%; right: 24%; }
+/* Each door shows its own half of the seal */
+.gate-wax {
   position: absolute;
-  left: 0; right: 0; top: calc(var(--u) * 108);
-  display: flex !important;
-  align-items: center;
-  justify-content: center;
-  height: 0;
-  color: #f6e3b6;
-  font: 500 calc(var(--u) * 27)/1 var(--serif);
-  text-shadow: 0 1px 1px rgba(30, 6, 16, .7);
+  z-index: 1;
+  top: 47.4%; left: 100%;
+  width: calc(var(--w) * .46); height: calc(var(--w) * .46);
+  margin: calc(var(--w) * -.23) 0 0 calc(var(--w) * -.23);
 }
-.bx-seal i { font-style: normal; }
-.bx-seal i:last-child { font-style: italic; }
-.bx-seal small { margin: 0 .06em; font-size: .56em; font-style: italic; }
-.bx-lid {
+.gate-half.r .gate-wax { left: 0; }
+.gate-amp { font: italic 500 40px/1 var(--serif); fill: #f6e3b6; }
+/* A line of light along the seam as the seal gives way */
+.gate-seam {
   position: absolute;
-  left: calc(var(--u) * -12); bottom: calc(var(--u) * 150);
-  width: calc(var(--u) * 344);
+  left: 50%; top: 0; bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: linear-gradient(180deg, rgba(255, 250, 236, 0), #fffaf0 30%, #fffaf0 74%, rgba(255, 250, 236, 0));
+  box-shadow: 0 0 16px 4px rgba(255, 220, 150, .85);
+  opacity: 0;
+  transform: scaleY(.1);
+  transform-origin: 50% 47.4%;
+  pointer-events: none;
 }
-.bx-bow { position: absolute; left: 50%; bottom: calc(var(--u) * 50); width: 0; height: 0; }
-.bx-half { position: absolute; left: 0; top: 0; width: 0; height: 0; }
-.bx-half.r { transform: scaleX(-1); }
-.bx-loop {
-  position: absolute;
-  width: calc(var(--u) * 100); height: auto;
-  right: calc(var(--u) * 2); bottom: calc(var(--u) * -30);
-  transform: rotate(6deg);
-  transform-origin: 98% 60%;
-}
-.bx-tail {
-  position: absolute;
-  width: calc(var(--u) * 62); height: auto;
-  right: calc(var(--u) * -2); top: calc(var(--u) * -2);
-  transform-origin: 90% 0;
-}
-.bx-knot { position: absolute; width: calc(var(--u) * 34); height: auto; left: calc(var(--u) * -17); top: calc(var(--u) * -16); }
-
-/* A gleam passes over the velvet while the box waits */
-.bx-front::after {
-  content: "";
-  position: absolute;
-  top: 0; bottom: calc(var(--u) * 12); left: -60%;
-  width: 40%;
-  background: linear-gradient(100deg, transparent, rgba(255, 238, 208, .3) 50%, transparent);
-  transform: translateX(0) skewX(-14deg);
-}
-.bx-hint { margin: calc(var(--u) * 26 + 18px) 0 0; transition: opacity .4s ease; }
-.bx-hint span {
+.gate-hint { margin: calc(var(--w) * .13 + 4px) 0 0; transition: opacity .3s ease; }
+.gate-hint span {
   display: inline-block;
   padding: 13px 20px 13px 24px;
   border: 1px solid var(--gold-45);
@@ -398,32 +406,33 @@ html.intro .curtain {
   text-transform: uppercase;
   color: var(--ivory);
 }
-.curtain.ready:not(.open) .bx-body { animation: bx-arrive 1.5s var(--ease) both, bx-float 3.6s ease-in-out 1.5s infinite alternate; }
-.curtain.ready:not(.open) .bx-front::after { animation: bx-gleam 5s ease-in-out 1.6s infinite; }
-.curtain.ready:not(.open) .bx-hint span { animation: bx-hint 1.8s ease-in-out 1.4s infinite alternate; }
-@keyframes bx-arrive { from { transform: translateY(46px) scale(.94); } to { transform: none; } }
-@keyframes bx-float { from { transform: none; } to { transform: translateY(-7px); } }
-@keyframes bx-gleam { 0%, 30% { transform: translateX(0) skewX(-14deg); } 70%, 100% { transform: translateX(520%) skewX(-14deg); } }
-@keyframes bx-hint { from { border-color: var(--gold-25); } to { border-color: var(--gold); box-shadow: 0 0 22px rgba(214, 183, 125, .28); } }
 
-/* Open: the bow unties, the lid lifts, light spills out and the card rises */
-.curtain.open { cursor: default; }
-.curtain.open .bx-top, .curtain.open .bx-hint { opacity: 0; }
-.curtain.open .bx { cursor: default; }
-.curtain.open .bx-body { animation: bx-press .5s ease; }
-.curtain.open .bx-loop { animation: bx-loop .55s cubic-bezier(.5, 0, .7, .4) .1s forwards; }
-.curtain.open .bx-tail { animation: bx-tail .85s cubic-bezier(.4, 0, .8, .6) .38s forwards; }
-.curtain.open .bx-knot { animation: bx-knot .4s ease-in .5s forwards; }
-.curtain.open .bx-lid { animation: bx-lid 1.5s cubic-bezier(.45, 0, .25, 1) .8s forwards; }
-.curtain.open .bx-rays { animation: bx-rays 1.5s var(--ease) .95s forwards; }
-.curtain.open .bx-card { animation: bx-card 1.6s cubic-bezier(.3, .1, .16, 1) 1.2s forwards; }
-@keyframes bx-press { 40% { transform: scale(.965, .95) translateY(2%); } 100% { transform: none; } }
-@keyframes bx-loop { to { transform: rotate(-4deg) scale(.04, .3); opacity: .4; } }
-@keyframes bx-tail { 60% { opacity: 1; } to { transform: translate(-14%, 150%) rotate(24deg); opacity: 0; } }
-@keyframes bx-knot { to { transform: scale(.2); opacity: 0; } }
-@keyframes bx-lid { 60% { opacity: 1; } to { transform: translate(26%, -170%) rotate(17deg); opacity: 0; } }
-@keyframes bx-rays { to { opacity: 1; transform: none; } }
-@keyframes bx-card { to { transform: translateY(calc(var(--u) * -152)); } }
+@media (max-height: 460px) {
+  .gate-stage { --w: 16.5vh; padding: calc(40px + var(--safe-t)) 0 0; }
+}
+
+/* While the card waits, a gleam passes over the gold */
+.gate-front::after {
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0; left: -80%;
+  width: 60%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .6) 50%, transparent);
+}
+.curtain.ready:not(.open) .gate-card { animation: gate-arrive 1.4s var(--ease) both; }
+.curtain.ready:not(.open) .gate-front::after { animation: gate-gleam 5.5s ease-in-out 1.6s infinite; }
+.curtain.ready:not(.open) .gate-half.r .gate-front::after { animation-delay: 2.1s; }
+.curtain.ready:not(.open) .gate-hint span { animation: gate-hint 1.8s ease-in-out 1.4s infinite alternate; }
+@keyframes gate-arrive { from { transform: translateY(40px) scale(.95); } to { transform: none; } }
+@keyframes gate-gleam { 0%, 20% { transform: none; } 45%, 100% { transform: translateX(460%); } }
+@keyframes gate-hint { from { border-color: var(--gold-25); } to { border-color: var(--gold); box-shadow: 0 0 22px rgba(214, 183, 125, .28); } }
+
+/* Tapped: the card gives a little and light runs along the seam */
+.curtain.open, .curtain.open .gate { cursor: default; }
+.curtain.open .gate-top, .curtain.open .gate-hint { opacity: 0; }
+.curtain.open .gate-card { animation: gate-press .6s ease; }
+.curtain.open .gate-seam { opacity: 1; transform: none; transition: opacity .2s ease .12s, transform .5s var(--ease) .12s; }
+@keyframes gate-press { 40% { transform: scale(.972); } 100% { transform: none; } }
 
 .curtain-skip {
   position: absolute;
@@ -441,12 +450,20 @@ html.intro .curtain {
   cursor: pointer;
 }
 
-/* Then we move into the card as the curtains gather to the sides and the valance lifts */
+/* The doors swing out while each one travels with its curtain, so the card and the screen open as one.
+   A curtain's edge moves 48.5% of the screen; the door gives up .6 of its width of that to its own swing. */
 .curtain.opening { pointer-events: none; }
-.curtain.opening .bx-stage { opacity: 0; transform: scale(2.5); transform-origin: 50% 40%; transition: opacity .75s ease .3s, transform 1.4s cubic-bezier(.5, 0, .3, 1); }
-.curtain.opening .curtain-shade { opacity: 0; }
 .curtain.opening .drape-l { transform: translateX(-6%) scaleX(.1); opacity: 0; }
 .curtain.opening .drape-r { transform: translateX(6%) scaleX(.1); opacity: 0; }
+.curtain.opening .gate-half.l { transform: translateX(calc(-48.5vw + var(--w) * .6)); }
+.curtain.opening .gate-half.r { transform: translateX(calc(48.5vw - var(--w) * .6)); }
+.curtain.opening .gate-half.l .gate-door { transform: rotateY(-104deg); }
+.curtain.opening .gate-half.r .gate-door { transform: rotateY(104deg); }
+.curtain.opening .gate-front::before { opacity: 1; }
+.curtain.opening .gate-shadow { opacity: 0; }
+.curtain.opening .gate-seam { opacity: 0; transition: opacity .5s ease .25s; }
+.curtain.opening .gate-light { animation: gate-bloom var(--part) ease forwards; }
+.curtain.opening .curtain-shade { opacity: 0; }
 .curtain.opening .valance { transform: translateY(-110%); }
 .curtain.opening .curtain-skip { opacity: 0; }
 
@@ -686,11 +703,11 @@ html.js .mono .mono-date { opacity: 0; }
 @keyframes cue { 0% { top: -40%; } 100% { top: 110%; } }
 
 /* Hero entrance: staggered once the curtain parts */
-html.js .hero .rv { opacity: 0; transform: translateY(16px); transition: opacity 1.3s var(--ease) var(--d, 0s), transform 1.5s var(--ease) var(--d, 0s); }
-html.js .names .ln > span { transform: translateY(112%); transition: transform 1.6s var(--ease) var(--d, 0s); }
-html.js .arch-top path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 2.2s var(--ease) .2s; }
-html.js .arch-side { transform: scaleY(0); transition: transform 2.4s var(--ease) 1.5s; }
-html.js .arch-key, html.js .arch-impost, html.js .arch-base { opacity: 0; transition: opacity 1.4s ease 2.2s; }
+html.js .hero .rv { opacity: 0; transform: translateY(16px); transition: opacity 1.3s var(--ease) calc(var(--d, 0s) + var(--wait)), transform 1.5s var(--ease) calc(var(--d, 0s) + var(--wait)); }
+html.js .names .ln > span { transform: translateY(150%); transition: transform 1.6s var(--ease) calc(var(--d, 0s) + var(--wait)); }
+html.js .arch-top path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 2.2s var(--ease) calc(.2s + var(--wait)); }
+html.js .arch-side { transform: scaleY(0); transition: transform 2.4s var(--ease) calc(1.5s + var(--wait)); }
+html.js .arch-key, html.js .arch-impost, html.js .arch-base { opacity: 0; transition: opacity 1.4s ease calc(2.2s + var(--wait)); }
 html.js .hero .scroll-cue.rv { transform: none; }
 
 html.revealed .hero .rv { opacity: 1; transform: none; }
@@ -806,11 +823,11 @@ html.revealed .arch-key, html.revealed .arch-impost, html.revealed .arch-base { 
 .closing.dressed { padding-top: clamp(120px, 32vw, 190px); }
 
 /* Entrance */
-html.js .strands i { transform: translateY(calc(-100% - 30px)); transition: transform 2.2s var(--ease) var(--t, 0s); }
+html.js .strands i { transform: translateY(calc(-100% - 30px)); transition: transform 2.2s var(--ease) calc(var(--t, 0s) + var(--wait)); }
 html.revealed .hero .strands i, html.js .strands.in i { transform: none; }
-html.js .hero .lantern { transform: translate(-50%, -110%); transition: transform 2.4s var(--ease) .5s; }
+html.js .hero .lantern { transform: translate(-50%, -110%); transition: transform 2.4s var(--ease) calc(.5s + var(--wait)); }
 html.revealed .hero .lantern { transform: translate(-50%, 0); }
-html.js .chandelier { opacity: 0; transition: opacity 1.8s ease .9s; }
+html.js .chandelier { opacity: 0; transition: opacity 1.8s ease calc(.9s + var(--wait)); }
 html.revealed .chandelier { opacity: 1; }
 html.js .flowers { opacity: 0; transition: opacity 1.8s ease .1s, transform 2.2s var(--ease) .1s; }
 html.js .flowers.left { transform: translate(-22%, -16%) rotate(-7deg); }
@@ -907,6 +924,10 @@ html.js .reveal.in { opacity: 1; transform: none; }
 .count-sec.over .count { display: none; }
 
 /* ── III. Venue ── */
+/* The venue follows straight on from the countdown, without the gold line between them */
+.count-sec.dressed { padding-bottom: 30px; }
+.venue-sec { padding-top: 34px; }
+.venue-sec::before, .venue-sec::after { display: none; }
 .venue-art { position: relative; margin: 52px auto 40px; max-width: 420px; }
 .venue-frame {
   position: relative;
@@ -932,9 +953,9 @@ html.js .reveal.in { opacity: 1; transform: none; }
   pointer-events: none;
 }
 .venue-pz { position: absolute; top: -4%; right: 0; bottom: -4%; left: 0; }
-/* The palace is drawn dark, with its lights as separate layers that come on as it scrolls into view */
-.palace { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
-.palace img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
+/* The hall is drawn dark, with its lights as separate layers that come on as it scrolls into view */
+.hall { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
+.hall img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
 html.js .pal-light { opacity: 0; transition: opacity 2.2s ease .7s; }
 html.js .venue-art.in .pal-light { opacity: 1; }
 html.js .pal-tw { opacity: 0; transition: opacity 1.6s ease 1.7s; }
@@ -1439,6 +1460,7 @@ html.js .dock.show { transform: none; }
 }
 html.calm .curtain.opening .drape-l,
 html.calm .curtain.opening .drape-r { transform: none; }
-html.calm .curtain.open .bx-lid, html.calm .curtain.opening .bx-stage { animation: none; transform: none; }
+html.calm .curtain.opening .gate-half, html.calm .curtain.opening .gate-half .gate-door { transform: none !important; }
+html.calm .gate-light, html.calm .gate-seam { display: none; }
 html.calm .curtain { transition: opacity .6s ease !important; }
 html.calm .curtain.opening { opacity: 0; }

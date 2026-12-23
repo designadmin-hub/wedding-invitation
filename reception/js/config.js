@@ -23,7 +23,7 @@ window.RECEPTION = {
     city: "Chennai",
     address: "",                                   // optional: a street address, shown under the city
     mapQuery: "Sri Krishnaveni Palace, Chennai",   // what "Directions" searches for in Google Maps
-    // A photo of the venue, e.g. "assets/venue.webp". Left empty, a drawing of a palace is shown,
+    // A photo of the venue, e.g. "assets/venue.webp". Left empty, a drawing of a wedding hall is shown,
     // marked as an illustration and not the actual venue.
     photo: ""
   },
@@ -37,7 +37,7 @@ window.RECEPTION = {
     { src: "assets/photos/2.webp", focus: "50% 50%", alt: "Tanvi and Vignesh hugging, cheek to cheek" },
     { src: "assets/photos/3.webp", focus: "100% 50%", alt: "Vignesh pulling a funny face as Tanvi laughs" },
     { src: "assets/photos/4.webp", focus: "50% 35%", alt: "Tanvi and Vignesh smiling at a table under a wooden roof" },
-    { src: "assets/photos/5.webp", focus: "90% 0%", alt: "Tanvi posing with her face framed by her hands, next to Vignesh, both laughing under the trees" }
+    { src: "assets/photos/5.webp", focus: "50% 0%", alt: "Tanvi and Vignesh smiling, heads together" }
   ],
 
   // The note from the couple.

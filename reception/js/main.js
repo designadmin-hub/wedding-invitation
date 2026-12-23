@@ -72,9 +72,9 @@
     vp.src = V.photo;
     vp.alt = V.name + ", " + (V.city || "");
     vp.hidden = false;
-    byId("palace").style.display = "none";
+    byId("hall").style.display = "none";
     setText("venueCap", V.name);
-    vp.onerror = function () { vp.hidden = true; byId("palace").style.display = ""; };
+    vp.onerror = function () { vp.hidden = true; byId("hall").style.display = ""; };
   }
 
   /* ── Personal greeting: …/reception/?to=Guest%20Name ── */
@@ -457,7 +457,7 @@
         for (i = 0; i < 34; i++) petal(px + rand(-spread, spread), py, rand(-2.5, -0.64), rand(260, 720), { life: rand(2, 3.6), wait: rand(0, 0.7), r: rand(6, 12) });
         go();
       },
-      // Over the palace
+      // Over the hall
       firework: function (px, py, delay) {
         var n = 26, hue = sparks[Math.floor(rand(0, 3))], v = rand(120, 170);
         for (var i = 0; i < n; i++) spark(px, py, (i / n) * TAU, i % 2 ? v : v * 0.6, { wait: delay, life: rand(0.9, 1.4), g: 60, r: rand(4, 7), img: i % 2 ? hue : sparks[0] });
@@ -499,7 +499,7 @@
     var img = $("img", f);
     if (img) $(".mask", f).addEventListener("click", function () { f.classList.toggle("colour"); });
   });
-  // Fireworks over the palace
+  // Fireworks over the hall
   if (!V.photo) {
     $(".venue-frame").addEventListener("click", function () {
       var r = this.getBoundingClientRect();
@@ -509,9 +509,9 @@
     });
   }
 
-  /* ── Opening: a gift box in front of velvet curtains, once per device ── */
+  /* ── Opening: the card's doors part together with the velvet curtains, once per device ── */
   var curtain = byId("curtain");
-  var INTRO_KEY = "tv-reception-box";
+  var INTRO_KEY = "tv-reception-card";
   function reveal() { doc.classList.add("revealed"); }
   function afterIntro() {
     doc.classList.remove("intro");
@@ -523,7 +523,7 @@
   if (doc.classList.contains("intro") && curtain) {
     try { localStorage.setItem(INTRO_KEY, "1"); } catch (e) { /* private mode: it may play again */ }
     var stage = 0, autoOpen = 0;
-    var openBox = function () {
+    var openCard = function () {
       if (stage) return;
       stage = 1;
       clearTimeout(autoOpen);
@@ -534,14 +534,16 @@
         setTimeout(finish, 700);
         return;
       }
+      // First the seal gives way and light shows along the seam (.open), then the doors and
+      // the curtains move as one (.opening; both run for --part in reception.css)
       setTimeout(function () {
         if (stage === 2) return;
-        var r = byId("bx").getBoundingClientRect();
-        fx.fountain(r.left + r.width / 2, r.top + r.height * 0.36, r.width * 0.3);
-      }, 1150);
-      setTimeout(function () { if (stage !== 2) curtain.classList.add("opening"); }, 3050);
-      setTimeout(reveal, 3550);
-      setTimeout(finish, 5500);
+        curtain.classList.add("opening");
+        var r = byId("card").getBoundingClientRect();
+        fx.fountain(r.left + r.width / 2, r.top + r.height * 0.474, r.width * 0.12);
+        reveal(); // here, while the doors are barely moving, so the work doesn't make them stutter
+      }, 620);
+      setTimeout(finish, 3200);
     };
     var finish = function () {
       if (stage === 2) return;
@@ -555,20 +557,20 @@
       if (e.key === "Escape") finish();
       else if (e.key === "Enter" || e.key === " ") {
         var at = document.activeElement;
-        if (at !== byId("skip") && at !== byId("bx")) { e.preventDefault(); openBox(); }
+        if (at !== byId("skip") && at !== byId("card")) { e.preventDefault(); openCard(); }
       }
     };
-    // Show the box once its pictures and the lettering are ready, without waiting too long on a slow line
+    // Show the card once its pictures and the lettering are ready, without waiting too long on a slow line
     var ready = $$("img", curtain).map(function (i) { return i.decode ? i.decode().catch(function () {}) : null; });
     if (document.fonts && document.fonts.ready) ready.push(document.fonts.ready);
     Promise.race([Promise.all(ready), wait(2500)]).then(function () {
       if (stage) return;
       curtain.classList.add("ready");
-      autoOpen = setTimeout(openBox, calm ? 3000 : 9000); // opens by itself if nobody taps
+      autoOpen = setTimeout(openCard, calm ? 3000 : 9000); // opens by itself if nobody taps
     });
     curtain.addEventListener("click", function (e) {
       if (e.target.closest && e.target.closest("#skip")) return;
-      openBox();
+      openCard();
     });
     byId("skip").addEventListener("click", function (e) { e.stopPropagation(); finish(); });
     document.addEventListener("keydown", onKey);

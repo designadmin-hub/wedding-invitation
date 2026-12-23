@@ -6,15 +6,15 @@
 
 ## What's on the page
 
-1. **Opening:** a velvet gift box in front of the curtains. A tap unties the bow, the lid lifts and an invitation card rises out. It plays once per phone, opens by itself after 9 seconds, and guests can skip it. **Open the box again** at the bottom of the page replays it.
+1. **Opening:** an arched reception card in front of the curtains. A tap splits its seal, and its two doors swing open together with the two curtains. It plays once per phone, opens by itself after 9 seconds, and guests can skip it. **Open the card again** at the bottom of the page replays it.
 2. **Names:** the date and time inside a gold arch.
 3. **Countdown:** counts down to 6 PM India time.
-4. **Venue:** an illustrated palace whose lights come on, directions in Google Maps, and Save the date for Google, Apple or Outlook calendars.
+4. **Venue:** an illustrated South Indian style hall whose lights come on, directions in Google Maps, and Save the date for Google, Apple or Outlook calendars.
 5. **Gallery:** black-and-white photos in an editorial layout. Tapping a photo shows it in colour.
 6. **Note:** a short message from the two of you.
 7. **Thank you:** your names write themselves as a signature.
 
-A bar at the bottom has Directions, Save the date and Share. Music stays off until a guest taps **Music**. Every tap gives off gold sparks and petals, and tapping the palace sets off fireworks. All of this is turned off for guests whose phone is set to reduce motion.
+A bar at the bottom has Directions, Save the date and Share. Music stays off until a guest taps **Music**. Every tap gives off gold sparks and petals, and tapping the hall sets off fireworks. All of this is turned off for guests whose phone is set to reduce motion.
 
 ## Greet a guest by name
 
@@ -48,11 +48,11 @@ The photos are shown in black and white. An empty `""` keeps a placeholder frame
 
 ### Add the venue photo
 
-Put it in `assets`, for example `assets/venue.webp`, and set `venue.photo` in `js/config.js`. Until then the page shows the palace, labelled as an illustration and not the actual venue.
+Put it in `assets`, for example `assets/venue.webp`, and set `venue.photo` in `js/config.js`. Until then the page shows the drawing, labelled as an illustration and not the actual venue.
 
 ## Decorations
 
-The chandelier, lanterns, fairy lights, flowers, palace and gift box are original drawings in `assets/decor`. The strings of bead lights are drawn by `js/main.js`, which fits their lengths around the arch. They sit at the top of the opening screen, the countdown, the note and the thank-you.
+The chandelier, lanterns, fairy lights, flowers, hall and reception card are original drawings in `assets/decor`. The strings of bead lights are drawn by `js/main.js`, which fits their lengths around the arch. They sit at the top of the opening screen, the countdown, the note and the thank-you.
 
 ## Link preview
 

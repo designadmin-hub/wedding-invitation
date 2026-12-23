@@ -32,16 +32,16 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Manrope:wght@400;500;600&family=Pinyon+Script&display=swap">
 <link rel="stylesheet" href="css/reception.css">
 <script>
-  // Runs before the page paints: decide whether to play the gift-box opening.
+  // Runs before the page paints: decide whether to play the opening.
   (function () {
     var d = document.documentElement, seen = false;
     d.classList.remove("no-js");
     d.classList.add("js");
-    try { seen = localStorage.getItem("tv-reception-box") === "1"; } catch (e) {}
+    try { seen = localStorage.getItem("tv-reception-card") === "1"; } catch (e) {}
     if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) d.classList.add("calm");
     var deep = /^#(countdown|venue|gallery|message|closing)$/.test(location.hash);
     d.classList.add(seen || deep ? "no-intro" : "intro");
-    // After "Open the box again" the page must start at the top, not where the guest was reading
+    // After "Open the card again" the page must start at the top, not where the guest was reading
     if (!seen && !deep && "scrollRestoration" in history) history.scrollRestoration = "manual";
   })();
 </script>
@@ -49,54 +49,64 @@
 <body>
 <a class="skip-link" href="#main">Skip to the invitation</a>
 
-<!-- ── I. Cinematic opening: a velvet gift box in front of the curtains (shown once per device) ── -->
+<!-- ── I. Cinematic opening: a reception card whose doors part together with the curtains (shown once per device) ── -->
 <div id="curtain" class="curtain">
   <div class="drape drape-l" aria-hidden="true"></div>
   <div class="drape drape-r" aria-hidden="true"></div>
   <div class="valance" aria-hidden="true"></div>
   <div class="curtain-shade" aria-hidden="true"></div>
-  <div class="bx-stage">
-    <div class="bx-top">
+  <!-- The wax seal, drawn once and used on both doors so that it splits down the middle -->
+  <svg class="gate-defs" width="0" height="0" aria-hidden="true">
+    <defs>
+      <radialGradient id="waxFill" cx=".38" cy=".32" r=".85"><stop offset="0" stop-color="#a43c58"/><stop offset=".6" stop-color="#7a2440"/><stop offset="1" stop-color="#4a1226"/></radialGradient>
+      <g id="wax">
+        <g fill="#6c1f38"><circle cx="32" cy="0" r="5.6"/><circle cx="30.1" cy="10.9" r="5.6"/><circle cx="24.5" cy="20.6" r="5.6"/><circle cx="16" cy="27.7" r="5.6"/><circle cx="5.6" cy="31.5" r="5.6"/><circle cx="-5.6" cy="31.5" r="5.6"/><circle cx="-16" cy="27.7" r="5.6"/><circle cx="-24.5" cy="20.6" r="5.6"/><circle cx="-30.1" cy="10.9" r="5.6"/><circle cx="-32" cy="0" r="5.6"/><circle cx="-30.1" cy="-10.9" r="5.6"/><circle cx="-24.5" cy="-20.6" r="5.6"/><circle cx="-16" cy="-27.7" r="5.6"/><circle cx="-5.6" cy="-31.5" r="5.6"/><circle cx="5.6" cy="-31.5" r="5.6"/><circle cx="16" cy="-27.7" r="5.6"/><circle cx="24.5" cy="-20.6" r="5.6"/><circle cx="30.1" cy="-10.9" r="5.6"/></g>
+        <circle r="33" fill="url(#waxFill)"/>
+        <circle r="25.500" fill="none" stroke="#e8cf97" stroke-width="1"/>
+        <path d="M-22-13a26 26 0 0 1 17-12" fill="none" stroke="#f2b7bd" stroke-width="2" stroke-linecap="round" opacity=".5"/>
+        <text class="gate-amp" y="12" text-anchor="middle">&amp;</text>
+      </g>
+    </defs>
+  </svg>
+  <div class="gate-stage">
+    <div class="gate-top">
       <p class="curtain-guest" id="curtainGuest" hidden></p>
-      <p class="bx-line">You are invited</p>
+      <p class="gate-line">You are invited</p>
     </div>
-    <button class="bx" id="bx" type="button" aria-label="Open the invitation box">
-      <span class="bx-shadow"></span>
-      <span class="bx-body">
-        <img class="bx-back" src="assets/decor/box-back.svg" alt="" width="320" height="46">
-        <span class="bx-rays"></span>
-        <span class="bx-slot">
-          <span class="bx-card">
-            <svg class="mono" viewBox="0 0 200 260" aria-hidden="true">
-              <g class="mono-lines" fill="none" stroke="currentColor" stroke-width="1.2">
-                <path d="M100 40 A70 70 0 0 0 30 110 V242"/><path d="M100 40 A70 70 0 0 1 170 110 V242"/>
-                <path d="M100 51 A59 59 0 0 0 41 110 V242"/><path d="M100 51 A59 59 0 0 1 159 110 V242"/>
-                <path d="M16 242 H184"/><path d="M24 249 H176"/><path d="M20 110 H41 M159 110 H180"/>
-                <path d="M100 16 L106 25 L100 34 L94 25 Z"/>
-              </g>
-              <text class="mono-t" x="84" y="158" text-anchor="middle" data-mono="one">T</text>
-              <text class="mono-v" x="118" y="190" text-anchor="middle" data-mono="two">V</text>
-              <text class="mono-amp" x="129" y="125" text-anchor="middle">&amp;</text>
-              <text class="mono-date" x="100" y="228" text-anchor="middle" data-roman>XIII · II · MMXXVII</text>
-            </svg>
-            <span class="bx-card-cap">The Wedding Reception</span>
-          </span>
+    <button class="gate" id="card" type="button" aria-label="Open the invitation card">
+      <span class="gate-shadow"></span>
+      <span class="gate-light"></span>
+      <span class="gate-card">
+        <span class="gate-half l">
+            <span class="gate-door">
+              <span class="gate-front">
+                <img src="assets/decor/card-front.svg" alt="" width="160" height="480">
+                <b class="gate-mono" data-mono="one">T</b>
+                <span class="gate-word">Wedding</span>
+                <svg class="gate-wax" viewBox="-40 -40 80 80" aria-hidden="true">
+                  <use href="#wax"/>
+                </svg>
+              </span>
+              <span class="gate-back"><img src="assets/decor/card-inside.svg" alt="" width="160" height="480"></span>
+            </span>
         </span>
-        <span class="bx-front">
-          <img src="assets/decor/box-front.svg" alt="" width="320" height="194">
-          <span class="bx-seal"><i data-mono="one">T</i><small>&amp;</small><i data-mono="two">V</i></span>
-        </span>
-        <span class="bx-lid">
-          <img src="assets/decor/box-lid.svg" alt="" width="344" height="94">
-          <span class="bx-bow">
-            <span class="bx-half"><img class="bx-tail" src="assets/decor/box-tail.svg" alt="" width="84" height="118"><img class="bx-loop" src="assets/decor/box-loop.svg" alt="" width="116" height="92"></span>
-            <span class="bx-half r"><img class="bx-tail" src="assets/decor/box-tail.svg" alt="" width="84" height="118"><img class="bx-loop" src="assets/decor/box-loop.svg" alt="" width="116" height="92"></span>
-            <img class="bx-knot" src="assets/decor/box-knot.svg" alt="" width="40" height="36">
-          </span>
+        <span class="gate-half r">
+            <span class="gate-door">
+              <span class="gate-front">
+                <img src="assets/decor/card-front.svg" alt="" width="160" height="480">
+                <b class="gate-mono" data-mono="two">V</b>
+                <span class="gate-word">Reception</span>
+                <svg class="gate-wax" viewBox="-40 -40 80 80" aria-hidden="true">
+                  <use href="#wax"/>
+                </svg>
+              </span>
+              <span class="gate-back"><img src="assets/decor/card-inside.svg" alt="" width="160" height="480"></span>
+            </span>
         </span>
       </span>
+      <span class="gate-seam"></span>
     </button>
-    <p class="bx-hint" aria-hidden="true"><span>Tap to open</span></p>
+    <p class="gate-hint" aria-hidden="true"><span>Tap to open</span></p>
   </div>
   <button class="curtain-skip" id="skip" type="button">Skip intro</button>
 </div>
@@ -184,11 +194,11 @@
       <span class="venue-lamp r" aria-hidden="true"><img src="assets/decor/lantern.svg" alt="" width="100" height="186" loading="lazy"></span>
       <div class="venue-frame">
         <div class="venue-pz" data-parallax="-0.05">
-          <div class="palace" id="palace" role="img" aria-label="Illustration of a palace lit up at night beside the water (not the actual venue)">
-            <img src="assets/decor/palace.svg" alt="" width="400" height="508" loading="lazy">
-            <img class="pal-light" src="assets/decor/palace-light.svg" alt="" width="400" height="508" loading="lazy">
-            <img class="pal-tw a" src="assets/decor/palace-twinkle-a.svg" alt="" width="400" height="508" loading="lazy">
-            <img class="pal-tw b" src="assets/decor/palace-twinkle-b.svg" alt="" width="400" height="508" loading="lazy">
+          <div class="hall" id="hall" role="img" aria-label="Illustration of a South Indian style wedding hall lit up at night beside the water (not the actual venue)">
+            <img src="assets/decor/hall.svg" alt="" width="400" height="508" loading="lazy">
+            <img class="pal-light" src="assets/decor/hall-light.svg" alt="" width="400" height="508" loading="lazy">
+            <img class="pal-tw a" src="assets/decor/hall-twinkle-a.svg" alt="" width="400" height="508" loading="lazy">
+            <img class="pal-tw b" src="assets/decor/hall-twinkle-b.svg" alt="" width="400" height="508" loading="lazy">
           </div>
           <img class="venue-photo" id="venuePhoto" alt="" hidden>
         </div>
@@ -274,7 +284,7 @@
     </div>
     <p class="closing-meta reveal" id="closingMeta">13 · 02 · 2027 &nbsp;·&nbsp; Chennai</p>
     <a class="to-wedding reveal" id="toWedding" href="../">View our wedding invitation</a>
-    <p class="again reveal"><button id="again" type="button">Open the box again</button></p>
+    <p class="again reveal"><button id="again" type="button">Open the card again</button></p>
   </section>
 </main>
 
