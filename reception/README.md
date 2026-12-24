@@ -2,7 +2,7 @@
 
 "An Evening of Forever": the reception invitation for Tanvi & Vignesh, in midnight wine, burgundy and champagne gold. It is a second page of the wedding site.
 
-**Address once online:** https://designadmin-hub.github.io/wedding-invitation/reception/
+**Address once online:** https://tanviandvignesh.space/reception/
 
 ## What's on the page
 
@@ -20,7 +20,7 @@ A bar at the bottom has Directions, Save the date and Share. Music stays off unt
 Add `?to=` and their name to the link:
 
 ```
-https://designadmin-hub.github.io/wedding-invitation/reception/?to=Guest%20Name%20%26%20family
+https://tanviandvignesh.space/reception/?to=Guest%20Name%20%26%20family
 ```
 
 The page then opens with "Dear Guest Name & family". (`%20` is a space and `%26` is "&".)

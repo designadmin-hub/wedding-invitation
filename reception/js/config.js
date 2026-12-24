@@ -48,5 +48,5 @@ window.RECEPTION = {
   music: "assets/music/an-evening-of-forever.mp3",
 
   // The address of this page once it is online. Used when guests share the invitation and in the calendar entry.
-  url: "https://designadmin-hub.github.io/wedding-invitation/reception/"
+  url: "https://tanviandvignesh.space/reception/"
 };
