@@ -1,57 +1,7 @@
 /* Drawings, petals and sound for the invitation. Exposes window.FX. */
 {
-  const NS = "http://www.w3.org/2000/svg";
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const $ = (s) => document.querySelector(s);
-
-  /* ── Kolam (rice-flour pattern) that draws itself ── */
-  function kolam() {
-    const svg = $("#kolam");
-    if (!svg) return;
-    let s = "";
-    const petal = (a, r0, r1, w) =>
-      `<path pathLength="1" transform="rotate(${a})" d="M0 ${-r0} C${w} ${-(r0 + 20)} ${w} ${-(r1 - 22)} 0 ${-r1} C${-w} ${-(r1 - 22)} ${-w} ${-(r0 + 20)} 0 ${-r0}"/>`;
-    s += `<circle class="k" pathLength="1" r="12"/>`;
-    for (let i = 0; i < 8; i++) s += petal(i * 45, 12, 86, 17);
-    for (let i = 0; i < 8; i++) s += petal(i * 45 + 22.5, 40, 76, 12);
-    for (let i = 0; i < 16; i++) {
-      const a = ((i * 22.5) * Math.PI) / 180;
-      s += `<circle class="k" pathLength="1" cx="${(Math.sin(a) * 104).toFixed(1)}" cy="${(-Math.cos(a) * 104).toFixed(1)}" r="11"/>`;
-    }
-    // wavy outer ring
-    let d = "";
-    for (let t = 0; t <= 360; t += 3) {
-      const a = (t * Math.PI) / 180, r = 120 + Math.sin(a * 16) * 5;
-      d += `${t ? "L" : "M"}${(Math.sin(a) * r).toFixed(1)} ${(-Math.cos(a) * r).toFixed(1)}`;
-    }
-    s += `<path pathLength="1" d="${d}Z"/>`;
-    // pulli (dots)
-    const dots = [[0, 0]];
-    for (let i = 0; i < 8; i++) {
-      const a = ((i * 45 + 22.5) * Math.PI) / 180;
-      dots.push([Math.sin(a) * 30, -Math.cos(a) * 30]);
-      const b = ((i * 45) * Math.PI) / 180;
-      dots.push([Math.sin(b) * 96, -Math.cos(b) * 96]);
-    }
-    for (let i = 0; i < 16; i++) {
-      const a = ((i * 22.5) * Math.PI) / 180;
-      dots.push([Math.sin(a) * 104, -Math.cos(a) * 104]);
-    }
-    dots.forEach(([x, y], i) => {
-      s += `<circle class="dot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.4" style="animation-delay:${(i * 0.04).toFixed(2)}s"/>`;
-    });
-    svg.innerHTML = s;
-    // stagger strokes
-    svg.querySelectorAll("path,circle.k").forEach((p, i) => (p.style.animationDelay = `${0.6 + i * 0.05}s`));
-    if (calm || !("IntersectionObserver" in window)) return svg.classList.add("draw");
-    const kolamObs = new IntersectionObserver((entries) => {
-      if (entries.some((e) => e.isIntersecting)) {
-        svg.classList.add("draw");
-        kolamObs.disconnect();
-      }
-    }, { threshold: 0.25 });
-    kolamObs.observe(svg);
-  }
 
   /* ── Falling petals: marigold, rose and jasmine ── */
   const cv = $("#petals");
@@ -222,5 +172,5 @@
     return Promise.resolve(on);
   }
 
-  window.FX = { kolam, burst, rain, bell, music, calm };
+  window.FX = { burst, rain, bell, music, calm };
 }

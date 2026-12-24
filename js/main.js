@@ -3,51 +3,126 @@
   const W = window.WEDDING;
   const FX = window.FX;
   const $ = (s) => document.querySelector(s);
-  const set = (s, v) => { const el = $(s); if (el) el.textContent = v; };
+  const set = (s, v) => { const el = $(s); if (el && v) el.textContent = v; };
   const TZ = "Asia/Kolkata";
-  const fDate = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: TZ });
+  const fLong = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: TZ });
+  const fShort = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: TZ });
   const fTime = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: TZ });
-  const gFirst = W.groom.first || W.groom.name, bFirst = W.bride.first || W.bride.name;
-  const couple = `${gFirst} & ${bFirst}`;
-  const initials = `${gFirst[0]} & ${bFirst[0]}`;
+  const one = W.bride.first || W.bride.name, two = W.groom.first || W.groom.name;
+  const couple = `${one} & ${two}`;
   const V = W.venue;
 
   /* ── Text from config ── */
   const mu = new Date(W.date);
-  const day = fDate.format(mu), time = fTime.format(mu);
+  const day = fLong.format(mu), time = fTime.format(mu);
   document.title = `${couple} · Wedding invitation`;
-  set("#gInit", initials);
-  set("#hGroom", W.groom.name);
-  set("#hBride", W.bride.name);
-  set("#hDay", day);
-  set("#hMeta", V.city ? `${time} · ${V.city}` : time);
-  $("#couple img").alt = `Illustration of ${couple}: he hugs her from behind, both smiling`;
-
-  set("#gName", W.groom.name);
-  set("#bName", W.bride.name);
-  set("#dDate", day);
-  set("#dTime", time);
-  set("#dPlace", V.city ? `${V.name}, ${V.city}` : V.name);
+  set("#gOne", one[0]);
+  set("#gTwo", two[0]);
+  set("#hOne", one);
+  set("#hTwo", two);
+  const part = Object.fromEntries(fLong.formatToParts(mu).map((p) => [p.type, p.value]));
+  set("#hWeek", part.weekday);
+  set("#hDate", part.day);
+  set("#hMonth", part.month);
+  set("#hYear", part.year);
 
   set("#vName", V.name);
-  set("#vAddr", V.address);
-  set("#vWhen", `${day} · ${time}`);
+  set("#vMeta", [fShort.format(mu), time, V.city].filter(Boolean).join(" · "));
   $("#vMap").href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(V.mapQuery || `${V.name}, ${V.address}`);
   const z = (d) => d.toISOString().replace(/[-:]|\.\d{3}/g, "");
   const end = new Date(mu.getTime() + (W.hours || 2) * 36e5);
-  $("#vCal").href = "https://calendar.google.com/calendar/render?action=TEMPLATE" +
+  const cal = "https://calendar.google.com/calendar/render?action=TEMPLATE" +
     "&text=" + encodeURIComponent(`${couple}'s wedding`) +
     "&dates=" + z(mu) + "/" + z(end) +
-    "&location=" + encodeURIComponent(`${V.name}, ${V.address}`);
+    "&location=" + encodeURIComponent([V.name, V.address].filter(Boolean).join(", "));
+  $("#vCal").href = cal;
+  $("#nCal").href = cal;
 
+  set("#momentsText", W.momentsText);
+  set("#noteText", W.note);
   set("#fNames", couple);
 
-  /* ── Kolam drawn behind the invitation card ── */
-  FX.kolam();
+  /* ── Our moments: a polaroid for each photo, or a placeholder frame ── */
+  const frames = $("#polaroids");
+  const blank = frames.firstElementChild;
+  const shots = Array.isArray(W.moments) && W.moments.length ? W.moments : ["", "", "", "", "", ""];
+  frames.textContent = "";
+  // Photos start in black and white. The first tap spreads the colour from the finger; the next one opens the photo large.
+  function veil(f) {
+    f.classList.remove("shown");
+    f.setAttribute("aria-label", `Show photo ${f.dataset.n} in colour`);
+  }
+  function unveil(f, e) {
+    const ph = f.querySelector(".ph"), r = ph.getBoundingClientRect();
+    const tapped = e.type === "click" && e.detail > 0;
+    const x = tapped ? e.clientX : r.left + r.width / 2, y = tapped ? e.clientY : r.top + r.height / 2;
+    const pc = (v) => `${(Math.min(1, Math.max(0, v)) * 100).toFixed(1)}%`;
+    ph.style.setProperty("--x", pc((x - r.left) / r.width));
+    ph.style.setProperty("--y", pc((y - r.top) / r.height));
+    void ph.offsetWidth;
+    f.classList.add("shown");
+    f.setAttribute("aria-label", `Open photo ${f.dataset.n}`);
+    FX.burst(x, y, 14);
+  }
+  const tapPhoto = (f, e) => (f.classList.contains("shown") ? openPhoto(f) : unveil(f, e));
+  shots.forEach((shot, i) => {
+    const { src, focus } = typeof shot === "object" && shot ? shot : { src: shot };
+    const f = blank.cloneNode(true);
+    if (src) {
+      const photo = (cls) => {
+        const img = new Image();
+        img.className = cls;
+        img.src = src;
+        img.alt = "";
+        img.loading = "lazy";
+        img.decoding = "async";
+        if (focus) img.style.objectPosition = `50% ${focus}`;
+        return img;
+      };
+      const ph = f.querySelector(".ph");
+      ph.classList.remove("empty");
+      ph.replaceChildren(photo("mono"), photo("tint"));
+      ph.insertAdjacentHTML("beforeend", '<span class="seal"><svg viewBox="0 0 64 34" aria-hidden="true"><use href="#lotus"/></svg></span>');
+      f.dataset.src = src;
+      f.dataset.n = i + 1;
+      f.tabIndex = 0;
+      f.setAttribute("role", "button");
+      veil(f);
+    }
+    frames.append(f);
+  });
+
+  const viewer = $("#viewer"), vImg = $("#viewer img");
+  function openPhoto(f) {
+    vImg.src = f.dataset.src;
+    vImg.alt = `Photo ${f.dataset.n} of ${couple}`;
+    viewer.hidden = false;
+    requestAnimationFrame(() => viewer.classList.add("show"));
+    $("#viewer .close").focus({ preventScroll: true });
+  }
+  function closePhoto() {
+    viewer.classList.remove("show");
+    setTimeout(() => { viewer.hidden = true; }, FX.calm ? 0 : 300);
+  }
+  viewer.addEventListener("click", closePhoto);
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && !viewer.hidden) closePhoto(); });
+  frames.addEventListener("click", (e) => {
+    const f = e.target.closest(".polaroid");
+    if (!f) return;
+    if (f.dataset.src) return tapPhoto(f, e);
+    // Empty frames lift and straighten when tapped.
+    const up = !f.classList.contains("lift");
+    frames.querySelectorAll(".lift").forEach((x) => x.classList.remove("lift"));
+    f.classList.toggle("lift", up);
+  });
+  frames.addEventListener("keydown", (e) => {
+    const f = e.target.closest(".polaroid");
+    if (f && f.dataset.src && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); tapPhoto(f, e); }
+  });
 
   /* ── Music (declared early: the doors may start it) ── */
   const mBtn = $("#music");
-  let playing = false;
+  let playing = false, muted = false;
   function setMusic(on) {
     FX.music(on).then((ok) => {
       playing = !!ok;
@@ -55,7 +130,7 @@
       mBtn.setAttribute("aria-label", playing ? "Pause music" : "Play music");
     }).catch(() => {});
   }
-  mBtn.addEventListener("click", () => setMusic(!playing));
+  mBtn.addEventListener("click", () => { muted = playing; setMusic(!playing); });
 
   /* ── Brass bells ring when tapped ── */
   document.querySelectorAll("[data-bell]").forEach((b) => {
@@ -70,7 +145,7 @@
     b.addEventListener("animationend", (e) => { if (e.animationName === "ring") b.classList.remove("ring"); });
   });
 
-  /* ── Section dock appears once the courtyard scrolls away; petals fall only over the painted courtyards ── */
+  /* ── The bottom bar appears once the courtyard scrolls away; petals fall only over the painted courtyards ── */
   const dock = $("#dock");
   const home = $("#home"), foot = $("#foot");
   const seen = new Map([[home, true], [foot, false]]);
@@ -88,24 +163,23 @@
   const cEls = ["#cD", "#cH", "#cM", "#cS"].map((s) => $(s));
   const prev = [];
   function count() {
-    let ms = mu - Date.now();
+    const ms = mu - Date.now();
     if (ms <= 0) {
       $("#count").classList.add("over");
-      $("#count .label").textContent = "The knot is tied. Thank you for your blessings!";
+      set("#countTitle", "The knot is tied. Thank you for your blessings!");
       return false;
     }
     const v = [Math.floor(ms / 864e5), Math.floor(ms / 36e5) % 24, Math.floor(ms / 6e4) % 60, Math.floor(ms / 1e3) % 60];
     v.forEach((n, i) => {
-      const t = i ? String(n).padStart(2, "0") : String(n);
-      if (prev[i] !== t) {
-        cEls[i].textContent = t;
-        if (prev[i] !== undefined && !FX.calm) {
-          cEls[i].classList.remove("tick");
-          void cEls[i].offsetWidth;
-          cEls[i].classList.add("tick");
-        }
-        prev[i] = t;
+      const t = String(n).padStart(2, "0");
+      if (prev[i] === t) return;
+      cEls[i].textContent = t;
+      if (prev[i] !== undefined && !FX.calm) {
+        cEls[i].classList.remove("tick");
+        void cEls[i].offsetWidth;
+        cEls[i].classList.add("tick");
       }
+      prev[i] = t;
     });
     return true;
   }
@@ -116,34 +190,97 @@
   /* ── Temple doors ── */
   const gate = $("#gate");
   const body = document.body;
-  let opened = false;
+  let opened = false, timers = [];
+  const after = (ms, fn) => timers.push(setTimeout(fn, FX.calm ? 0 : ms));
   function open(withSound) {
     if (opened) return;
     opened = true;
+    timers.forEach(clearTimeout);
+    timers = [];
     if (withSound) { FX.bell(0); FX.bell(0.55); FX.bell(1.1); }
+    gate.classList.remove("shut");
     gate.classList.add("open");
-    body.classList.remove("locked");
-    setTimeout(() => body.classList.add("opened"), FX.calm ? 0 : 700);
-    setTimeout(() => FX.burst(innerWidth / 2, innerHeight * 0.45, innerWidth < 600 ? 70 : 130), 500);
-    setTimeout(() => FX.rain(heroInView), 1600);
-    setTimeout(() => gate.classList.add("gone"), FX.calm ? 0 : 1900);
-    setTimeout(() => gate.remove(), FX.calm ? 50 : 3000);
-    if (W.music) setMusic(true);
+    // The gold wheel turns, the doors swing in, petals fly out, then the visitor moves through into the courtyard.
+    after(1500, () => FX.burst(innerWidth / 2, innerHeight * 0.6, innerWidth < 600 ? 60 : 110));
+    after(2700, () => body.classList.add("opened"));
+    after(3100, () => { gate.classList.add("gone"); body.classList.remove("locked"); });
+    after(3200, () => FX.rain(heroInView));
+    after(4100, () => { gate.hidden = true; });
+    if (W.music && withSound && !playing && !muted) setMusic(true);
   }
-  const deep = ["invite", "events", "venue"].includes(location.hash.slice(1));
+  // "Open the doors again": light fills the screen, the page returns to the top behind it, and the doors close.
+  function shut() {
+    if (!opened) return;
+    timers.forEach(clearTimeout);
+    timers = [];
+    FX.rain(false);
+    body.classList.add("locked");
+    gate.hidden = false;
+    gate.classList.add("open", "gone", "shut");
+    void gate.offsetWidth;
+    gate.classList.remove("gone");
+    after(480, () => {
+      document.documentElement.style.scrollBehavior = "auto";
+      scrollTo(0, 0);
+      document.documentElement.style.scrollBehavior = "";
+      body.classList.remove("opened");
+      frames.querySelectorAll(".shown").forEach(veil);
+      gate.classList.remove("open");
+      gate.focus({ preventScroll: true });
+      opened = false;
+    });
+    after(2600, () => gate.classList.remove("shut"));
+  }
+  gate.addEventListener("click", () => open(true));
+  gate.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(true); }
+  });
+  $("#again").addEventListener("click", shut);
+  const deep = ["when", "venue", "moments", "foot"].includes(location.hash.slice(1));
   if (deep) open(false);
   else {
     body.classList.add("locked");
-    gate.addEventListener("click", () => open(true));
-    gate.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(true); }
-    });
     gate.focus({ preventScroll: true });
   }
 
-  /* ── Tap the courtyard for a shower of petals ── */
-  $("#home").addEventListener("pointerdown", (e) => {
-    if (e.target.closest("a,button,[data-bell]")) return;
+  /* ── Tap either courtyard for a shower of petals ── */
+  [home, foot].forEach((court) => court.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("a,button")) return;
     FX.burst(e.clientX, e.clientY, 16);
+  }));
+
+  /* ── The peacock dances only while its window is on screen; a tap folds and reopens the fan ── */
+  const view = $("#view");
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver((es) => es.forEach((e) => view.classList.toggle("live", e.isIntersecting)), { threshold: 0.3 }).observe(view);
+  } else view.classList.add("live");
+  view.addEventListener("click", (e) => {
+    if (!view.getAnimations) return;
+    view.getAnimations({ subtree: true }).forEach((a) => { if (a.animationName === "fan") a.currentTime = 13000 * 0.84; });
+    FX.burst(e.clientX, e.clientY, 14);
+  });
+
+  /* ── Share the invitation ── */
+  let toastTimer = 0;
+  function toast(msg) {
+    const t = $("#toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
+  }
+  $("#nShare").addEventListener("click", async () => {
+    const url = location.href.split("#")[0];
+    if (navigator.share) {
+      try { await navigator.share({ title: document.title, text: `You're invited to the wedding of ${couple} on ${day}.`, url }); }
+      catch (err) { /* closed without sharing */ }
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      toast("Link copied");
+    } catch (err) {
+      toast("Copy the link from the address bar");
+    }
   });
 }

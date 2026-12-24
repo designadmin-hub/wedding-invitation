@@ -5,29 +5,49 @@
   ───────────────────────────────────────────────
 */
 window.WEDDING = {
-  groom: {
-    name: "Vignesh AS", // full name, shown large on the main screen and invitation card
-    first: "Vignesh"    // short name, used for the initials on the doors and the closing "Vignesh & Tanvi"
-  },
+  // The main screen shows the first names in this order: "Tanvi & Vignesh".
   bride: {
     name: "Tanvi S",
     first: "Tanvi"
   },
+  groom: {
+    name: "Vignesh AS",
+    first: "Vignesh"
+  },
 
   // Wedding date and time in India Standard Time (+05:30). The countdown counts down to this.
   date: "2027-02-11T11:30:00+05:30",
-  // How long the wedding lasts, in hours. Only used for the end time of the "Add to calendar" entry.
+  // How long the wedding lasts, in hours. Only used for the end time of the "Save date" calendar entry.
   hours: 2,
 
   venue: {
     name: "Vayalur Murugan Temple",
-    address: "Vayalur, Tiruchirappalli, Tamil Nadu",
-    city: "Trichy",                                     // shown next to the time on the main screen
-    mapQuery: "Vayalur Murugan Temple, Tiruchirappalli" // what Google Maps searches for
+    address: "Vayalur, Tiruchirappalli, Tamil Nadu", // added to the calendar entry
+    city: "Trichy",                                     // shown after the date and time
+    mapQuery: "Vayalur Murugan Temple, Tiruchirappalli" // what "Directions" searches for in Google Maps
   },
 
+  // The line under "Our moments"
+  momentsText: "Little glimpses of the days that led us here. Tap a photo to bring its colours to life.",
+
+  // Photos for "Our moments". They start in black and white and turn to colour when tapped. Put the pictures in the assets/photos folder and list them here.
+  // An empty "" shows a placeholder frame. The frames come in different sizes, in this order.
+  // If a face is cut off, write the photo as { src: "...", focus: "34%" }: 0% keeps the top, 100% the bottom.
+  moments: [
+    "assets/photos/1.webp",                          // large, upright
+    "assets/photos/2.webp",                          // medium, upright
+    { src: "assets/photos/3.webp", focus: "34%" },   // wide
+    "assets/photos/4.webp",                          // small square
+    "assets/photos/5.webp",                          // small, upright
+    "assets/photos/6.webp"                           // large square
+  ],
+
+  // The words under "Thank you"
+  note: "We can't wait to begin this new chapter surrounded by the people we love. Your presence and blessings mean the world to us.",
+
   // Pictures live in the assets folder: background.webp is the courtyard painting and couple.webp is
-  // your illustration (transparent background). Replace either file with the same name to change it.
+  // your illustration (not on the page at the moment). courtyard-tall.webp is the painting with extra sky, for the first screen,
+  // and couple-standing.webp is the picture of you two standing in it.
 
   // Optional: put an MP3 in the assets folder and name it here, e.g. "assets/nadaswaram.mp3".
   // Left empty, the music button plays a soft synthesised tanpura drone.
