@@ -19,17 +19,9 @@ Each photo is cropped to fit its frame and opens full size when tapped. If a fac
 
 ## The music
 
-Five short original tunes, written for this invitation, follow the visitor down the page:
+`assets/music/muhurtham.mp3` is "Getti Melam", an original piece written for this invitation in the style of a Tamil wedding band just before the thali is tied: two nadaswarams, two thavils, hand cymbals and a drone, in raga Gambhira Nattai. It starts when the doors open and repeats.
 
-| Part | Tune | Raga | Feel |
-|---|---|---|---|
-| First screen | Mangala Isai | Hamsadhwani | Stately nadaswarams after a conch |
-| Countdown | Getti Melam | Madhyamavati | Fast wedding drums |
-| Venue | Nalangu | Harikambhoji | Playful, with claps |
-| Our moments | Ninaivugal | Kalyani | Gentle veena, flute and violin |
-| Thank you | Oonjal | Mohanam | The wedding swing |
-
-The scores and instruments are in `tools/render-music.js`. Run `node tools/render-music.js` on Windows to record them again, or add a name (`nalangu`) to record one. Which tune plays where is set under `music` in `js/config.js`.
+The score and instruments are in `tools/render-music.js`; run `node tools/render-music.js` on Windows to record it again. To use a different recording, put the MP3 in `assets/music` and name it under `music` in `js/config.js`.
 
 ## Run it locally
 
