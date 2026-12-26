@@ -49,7 +49,8 @@ window.WEDDING = {
   // your illustration (not on the page at the moment). courtyard-tall.webp is the painting with extra sky, for the first screen,
   // and couple-standing.webp is the picture of you two standing in it.
 
-  // Optional: put an MP3 in the assets folder and name it here, e.g. "assets/nadaswaram.mp3".
+  // The music: "Oonjal", a tune written for this invitation (its score is in tools/render-music.js). It starts when the doors open and repeats.
+  // To change it, put another MP3 in assets/music and name it here.
   // Left empty, the music button plays a soft synthesised tanpura drone.
-  music: ""
+  music: "assets/music/oonjal.mp3"
 };

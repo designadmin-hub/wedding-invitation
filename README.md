@@ -17,6 +17,10 @@ Pictures are in `assets/`: `background.webp` is the courtyard painting and `coup
 
 Each photo is cropped to fit its frame and opens full size when tapped. If a face is cut off, write the photo as `{ src: "assets/photos/3.webp", focus: "34%" }`: 0% keeps the top of the picture, 100% the bottom. An empty `""` keeps the placeholder frame.
 
+## The music
+
+`assets/music/oonjal.mp3` is "Oonjal", an original one-minute tune in raga Mohanam written for this invitation. The score and instruments are in `tools/render-music.js`; run `node tools/render-music.js` on Windows to record it again.
+
 ## Run it locally
 
 It's plain HTML, CSS and JavaScript with no build step. Serve the folder with any static server, for example:
