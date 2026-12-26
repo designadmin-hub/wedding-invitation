@@ -32,7 +32,7 @@ const ROWS = [                                                                  
   [C1, "run", "full", 0.182], [C2, "run", "full", 0.18], [C3, "run", "full", 0.177], [C2, "melam", "full", 0.172],
   [G1, "melam", "full", 0.152], [G2, "melam", "full", 0.15], [G3, "melam2", "full", 0.148], [G4, "melam", "full", 0.146], [G5, "melam", "full", 0.145], [G2, "melam", "full", 0.144], [G3, "melam2", "full", 0.144],
   [THRICE, "thrice", "three", 0.162], ["S':10 -:6", "last", "last", 0.19]
-].map(([mel, beat, tal, E]) => [mel, beat, tal, E * 1.07]);                                // an unhurried pace
+].map(([mel, beat, tal, E]) => [mel, beat, tal, E * 1.18]);                                // an unhurried pace
 
 const TAU = Math.PI * 2, WAVE = Float64Array.from({ length: 65536 }, (_, i) => Math.sin((i / 65536) * TAU)), sin = (x) => WAVE[(x * 10430.378350470453) & 65535];   // a table is far quicker than Math.sin
 const STEP = { S: 1, G: 5 / 4, M: 4 / 3, P: 3 / 2, N: 15 / 8 }, LADDER = "SGMPN";
@@ -141,7 +141,7 @@ for (let i = 0; i < N; i++) {
 let xl = 0, xr = 0, hl = 0, hr = 0, env = 0; const k = 1 - (TAU * 45) / SR;
 for (let i = 0; i < N; i++) { hl = k * (hl + L[i] - xl); hr = k * (hr + R[i] - xr); xl = L[i]; xr = R[i]; const p = Math.max(Math.abs(hl), Math.abs(hr)); env += (p > env ? 0.003 : 0.0001) * (p - env); const g = env > 0.4 ? (env / 0.4) ** -0.5 : 1; L[i] = hl * g; R[i] = hr * g; }
 let sq = 0; for (let i = 0; i < N; i++) sq += L[i] * L[i] + R[i] * R[i];
-const gain = 10 ** (-18.5 / 20) / Math.sqrt(sq / (2 * N)), lim = (x) => 0.88 * Math.tanh(x / 0.88), pcm = Buffer.alloc(N * 4);
+const gain = 10 ** (-22 / 20) / Math.sqrt(sq / (2 * N)), lim = (x) => 0.88 * Math.tanh(x / 0.88), pcm = Buffer.alloc(N * 4);
 for (let i = 0; i < N; i++) { const fade = smooth(i / SR / 0.05) * smooth((N - i) / SR / 0.9); pcm.writeInt16LE(Math.round(lim(L[i] * gain) * fade * 32767), i * 4); pcm.writeInt16LE(Math.round(lim(R[i] * gain) * fade * 32767), i * 4 + 2); }
 const head = Buffer.alloc(44); head.write("RIFF", 0); head.writeUInt32LE(36 + pcm.length, 4); head.write("WAVEfmt ", 8); head.writeUInt32LE(16, 16); head.writeUInt16LE(1, 20); head.writeUInt16LE(2, 22); head.writeUInt32LE(SR, 24); head.writeUInt32LE(SR * 4, 28); head.writeUInt16LE(4, 32); head.writeUInt16LE(16, 34); head.write("data", 36); head.writeUInt32LE(pcm.length, 40);
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "melam-")), wav = path.join(tmp, "tune.wav"), out = path.join(__dirname, "../assets/music/muhurtham.mp3");

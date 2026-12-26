@@ -102,7 +102,7 @@
       if (!AC) return null;
       ac = new AC();
       master = ac.createGain();
-      master.gain.value = 0.6;
+      master.gain.value = 0.42;
       master.connect(ac.destination);
     }
     if (ac.state === "suspended") ac.resume();
@@ -156,7 +156,7 @@
   /* Each part of the page can have its own tune (config.js, "music"). When the visitor settles in another part, the tune
      fades out and that part's tune fades in. iPhones don't let a page change the volume, so there the new tune waits for the
      current one to end instead of cutting it off. */
-  const LOUD = 0.7, setting = (window.WEDDING && window.WEDDING.music) || "";
+  const LOUD = 0.6, setting = (window.WEDDING && window.WEDDING.music) || "";
   const tunes = typeof setting === "string" ? { home: { src: setting } } : setting;
   const tuneFor = (part) => tunes[part] || tunes.home || Object.values(tunes)[0] || {};
   let part = "home", current = null, wanted = false, canFade = true, since = 0, fader = 0, waiting = 0, heard = () => {};
