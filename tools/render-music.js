@@ -32,7 +32,7 @@ const ROWS = [                                                                  
   [C1, "run", "full", 0.182], [C2, "run", "full", 0.18], [C3, "run", "full", 0.177], [C2, "melam", "full", 0.172],
   [G1, "melam", "full", 0.152], [G2, "melam", "full", 0.15], [G3, "melam2", "full", 0.148], [G4, "melam", "full", 0.146], [G5, "melam", "full", 0.145], [G2, "melam", "full", 0.144], [G3, "melam2", "full", 0.144],
   [THRICE, "thrice", "three", 0.162], ["S':10 -:6", "last", "last", 0.19]
-];
+].map(([mel, beat, tal, E]) => [mel, beat, tal, E * 1.07]);                                // an unhurried pace
 
 const TAU = Math.PI * 2, WAVE = Float64Array.from({ length: 65536 }, (_, i) => Math.sin((i / 65536) * TAU)), sin = (x) => WAVE[(x * 10430.378350470453) & 65535];   // a table is far quicker than Math.sin
 const STEP = { S: 1, G: 5 / 4, M: 4 / 3, P: 3 / 2, N: 15 / 8 }, LADDER = "SGMPN";
@@ -47,7 +47,7 @@ const notes = []; ROWS.forEach(([mel, , , E], c) => { let e = 0; for (const w of
 
 /* ── Nadaswaram ── a bright double reed. Held G, M and N rock towards the note below (kampita); S and P stay steady;
    notes are joined by slides, repeated or falling notes get a quick flick from above, and phrases are tongued on the beat. */
-const REED = (f) => 0.4 * bump(f, 420, 330) + bump(f, 1150, 480) + 0.62 * bump(f, 2700, 750) + 0.24 * bump(f, 4300, 1000) + 0.05;
+const REED = (f) => 0.4 * bump(f, 420, 330) + bump(f, 1150, 480) + 0.4 * bump(f, 2600, 750) + 0.1 * bump(f, 4300, 1000) + 0.05;
 function nadaswaram({ detune, late, rock, jitter, dark = 1 }) {
   const out = track(), K = 20, amp = new Float64Array(K + 1); let ph = rnd() * 6, wob = 0, shim = 0, air = 0;
   notes.forEach((o, i) => {
@@ -90,8 +90,8 @@ const SKIN = [1, 1.59, 2.14, 2.3, 2.65, 2.92, 3.16, 3.5, 4.06, 4.6];
 function strike(out, t, kind, v, tune) {
   const s0 = Math.max(0, Math.floor(t * SR)), low = kind === "D", open = kind === "N", soft = kind === "t" || kind === "k";
   const f0 = (low ? 96 : open ? SA : 282) * tune * (1 + noise() * 0.008), n = low ? 6 : 10, ring = low ? 0.2 : open ? 0.2 : soft ? 0.038 : 0.07, hard = 0.55 + 0.45 * v, len = Math.floor(ring * 5 * SR);
-  const m = SKIN.slice(0, n).map((r, i) => ({ w: (TAU * f0 * (open ? [1, 2, 3, 4.03, 5.1, 2.65, 3.16, 3.5, 4.6, 6][i] : r)) / SR, a: (low ? [1, 0.5, 0.3, 0.16, 0.1, 0.07] : open ? [0.8, 0.6, 0.4, 0.22, 0.14, 0.1, 0.1, 0.08, 0.06, 0.05] : [0.4, 0.8, 0.8, 0.65, 0.75, 0.65, 0.62, 0.6, 0.5, 0.42])[i] * (0.8 + 0.4 * rnd()) * (i > 3 ? hard : 1), d: Math.exp(-1 / (SR * (ring / (1 + i * (low ? 0.75 : 0.3))))), p: rnd() * 0.6 }));
-  let l1 = 0, l2 = 0; const click = low ? 0.9 : kind === "k" ? 1.6 : 2.4, cd = low ? 0.006 : 0.0055;
+  const m = SKIN.slice(0, n).map((r, i) => ({ w: (TAU * f0 * (open ? [1, 2, 3, 4.03, 5.1, 2.65, 3.16, 3.5, 4.6, 6][i] : r)) / SR, a: (low ? [1, 0.5, 0.3, 0.16, 0.1, 0.07] : open ? [0.8, 0.6, 0.4, 0.22, 0.14, 0.1, 0.1, 0.08, 0.06, 0.05] : [0.5, 0.85, 0.75, 0.58, 0.6, 0.48, 0.44, 0.38, 0.3, 0.24])[i] * (0.8 + 0.4 * rnd()) * (i > 3 ? hard : 1), d: Math.exp(-1 / (SR * (ring / (1 + i * (low ? 0.75 : 0.3))))), p: rnd() * 0.6 }));
+  let l1 = 0, l2 = 0; const click = low ? 0.9 : kind === "k" ? 1 : 1.5, cd = low ? 0.006 : 0.0055;
   for (let j = 0; j < len && s0 + j < N; j++) {
     const u = j / SR, bend = 1 + (low ? 0.42 * Math.exp(-u / 0.024) : 0.07 * Math.exp(-u / 0.009)); let x = 0;
     for (const o of m) { o.p += o.w * bend; o.a *= o.d; x += o.a * sin(o.p); }
@@ -103,7 +103,7 @@ function thavil(which, tune, late) {
   const right = track(), left = track(), GAIN = { T: 0.95, N: 0.9, t: 0.5, k: 0.36 };
   ROWS.forEach(([, beat, , E], c) => [...BEAT[beat][which]].forEach((k, i) => {
     if (k === ".") return;
-    const swell = (c === 0 ? 0.45 + 0.55 * smooth(i / 14) : 1) * (beat.startsWith("melam") ? 0.8 : 1), lean = i % 8 === 0 ? 1.12 : i % 4 === 0 ? 1.03 : 0.94, t = at(c, i / 2) + late + noise() * 0.004, v = swell * lean * (0.9 + 0.2 * rnd());
+    const swell = (c === 0 ? 0.3 + 0.7 * smooth(i / 32) : 1) * (beat.startsWith("melam") ? 0.76 : 1), lean = i % 8 === 0 ? 1.12 : i % 4 === 0 ? 1.03 : 0.94, t = at(c, i / 2) + late + noise() * 0.004, v = swell * lean * (0.9 + 0.2 * rnd());
     if (k === "=") { strike(right, t, "t", 0.5 * v, tune); strike(right, t + E / 4, "k", 0.45 * v, tune); return; }
     if (k === "B" || k === "D") strike(left, t, "D", (k === "B" ? 1 : 0.85) * v, tune);
     if (k === "B") strike(right, t + 0.003, "T", 1.02 * v, tune); else if (k !== "D") strike(right, t, k, GAIN[k] * v, tune);
@@ -124,14 +124,14 @@ function talam() {
 const t1 = thavil(0, 1, 0), t2 = thavil(1, 0.94, 0.007);
 const stems = {                                                                        // [sound, level, left to right, echo]
   nadA: [nadaswaram({ detune: 0, late: 0, rock: 5.4, jitter: 1 }), 0.5, -0.22, 0.24], nadB: [nadaswaram({ detune: 7, late: 0.02, rock: 5.0, jitter: 1.5, dark: 0.8 }), 0.34, 0.3, 0.28], ottu: [ottu(), 0.32, 0.05, 0.2],
-  right1: [t1.right, 0.86, -0.34, 0.09], left1: [t1.left, 0.7, -0.2, 0.06], right2: [t2.right, 0.6, 0.42, 0.11], left2: [t2.left, 0.46, 0.26, 0.06], talam: [talam(), 0.26, 0.12, 0.18]
+  right1: [t1.right, 0.76, -0.34, 0.12], left1: [t1.left, 0.62, -0.2, 0.08], right2: [t2.right, 0.5, 0.42, 0.14], left2: [t2.left, 0.4, 0.26, 0.08], talam: [talam(), 0.17, 0.12, 0.2]
 };
 if (require.main !== module) { module.exports = { stems, notes, SR, ROWS, at, N }; return; }
 const L = new Float64Array(N), R = new Float64Array(N), send = new Float64Array(N);
 for (const [buf, g, pan, wet] of Object.values(stems)) { const a = ((pan + 1) * Math.PI) / 4, gl = g * Math.cos(a) * 1.414, gr = g * Math.sin(a) * 1.414; for (let i = 0; i < N; i++) { L[i] += buf[i] * gl; R[i] += buf[i] * gr; send[i] += buf[i] * g * wet; } }
 // The wedding hall: a few early bounces off the walls, then eight damped delay lines feeding each other
 [[611, 0.5, 0], [907, 0.42, 1], [1297, 0.34, 0], [1693, 0.3, 1], [2203, 0.22, 0], [2801, 0.2, 1]].forEach(([d, g, r]) => { const b = r ? R : L; for (let i = N - 1; i >= d; i--) b[i] += send[i - d] * g; });
-const D = [1277, 1453, 1657, 1871, 2089, 2281, 2473, 2647].map((n) => ({ b: new Float64Array(n), i: 0, lp: 0, g: 10 ** ((-3 * n) / SR / 1.25) }));
+const D = [1277, 1453, 1657, 1871, 2089, 2281, 2473, 2647].map((n) => ({ b: new Float64Array(n), i: 0, lp: 0, g: 10 ** ((-3 * n) / SR / 1.45) }));
 for (let i = 0; i < N; i++) {
   let sum = 0; const y = D.map((d) => { const v = d.b[d.i]; d.lp += 0.5 * (v - d.lp); sum += d.lp; return d.lp; });
   D.forEach((d, k) => { d.b[d.i] = (i > 1300 ? send[i - 1300] : 0) * 0.35 + d.g * (y[k] - sum / 4); d.i = (d.i + 1) % d.b.length; });
@@ -141,7 +141,7 @@ for (let i = 0; i < N; i++) {
 let xl = 0, xr = 0, hl = 0, hr = 0, env = 0; const k = 1 - (TAU * 45) / SR;
 for (let i = 0; i < N; i++) { hl = k * (hl + L[i] - xl); hr = k * (hr + R[i] - xr); xl = L[i]; xr = R[i]; const p = Math.max(Math.abs(hl), Math.abs(hr)); env += (p > env ? 0.003 : 0.0001) * (p - env); const g = env > 0.4 ? (env / 0.4) ** -0.5 : 1; L[i] = hl * g; R[i] = hr * g; }
 let sq = 0; for (let i = 0; i < N; i++) sq += L[i] * L[i] + R[i] * R[i];
-const gain = 10 ** (-16.5 / 20) / Math.sqrt(sq / (2 * N)), lim = (x) => 0.88 * Math.tanh(x / 0.88), pcm = Buffer.alloc(N * 4);
+const gain = 10 ** (-18.5 / 20) / Math.sqrt(sq / (2 * N)), lim = (x) => 0.88 * Math.tanh(x / 0.88), pcm = Buffer.alloc(N * 4);
 for (let i = 0; i < N; i++) { const fade = smooth(i / SR / 0.05) * smooth((N - i) / SR / 0.9); pcm.writeInt16LE(Math.round(lim(L[i] * gain) * fade * 32767), i * 4); pcm.writeInt16LE(Math.round(lim(R[i] * gain) * fade * 32767), i * 4 + 2); }
 const head = Buffer.alloc(44); head.write("RIFF", 0); head.writeUInt32LE(36 + pcm.length, 4); head.write("WAVEfmt ", 8); head.writeUInt32LE(16, 16); head.writeUInt16LE(1, 20); head.writeUInt16LE(2, 22); head.writeUInt32LE(SR, 24); head.writeUInt32LE(SR * 4, 28); head.writeUInt16LE(4, 32); head.writeUInt16LE(16, 34); head.write("data", 36); head.writeUInt32LE(pcm.length, 40);
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "melam-")), wav = path.join(tmp, "tune.wav"), out = path.join(__dirname, "../assets/music/muhurtham.mp3");

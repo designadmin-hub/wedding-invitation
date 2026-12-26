@@ -54,6 +54,6 @@ window.WEDDING = {
   // A part of the page can also have its own tune: add when, venue, moments or foot beside home, written the same way.
   // With music: "" the button plays a soft synthesised tanpura drone.
   music: {
-    home: { name: "Getti Melam", src: "assets/music/muhurtham.mp3" }
+    home: { name: "Getti Melam", src: "assets/music/muhurtham.mp3?v=2" }
   }
 };
