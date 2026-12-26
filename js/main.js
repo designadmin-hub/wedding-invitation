@@ -131,6 +131,25 @@
     }).catch(() => {});
   }
   mBtn.addEventListener("click", () => { muted = playing; setMusic(!playing); });
+  // The tune's name slides out beside the button for a moment whenever a new one starts
+  const tuneTag = $("#tune");
+  let lastTune = "", tuneTimer;
+  FX.onTune((name) => {
+    if (!name || name === lastTune) return;
+    lastTune = name;
+    tuneTag.textContent = name;
+    tuneTag.classList.add("show");
+    clearTimeout(tuneTimer);
+    tuneTimer = setTimeout(() => tuneTag.classList.remove("show"), 4000);
+  });
+  // Tell the music which part of the page the visitor has settled in
+  const areas = ["home", "when", "venue", "moments", "foot"].map((id) => document.getElementById(id));
+  function settledIn() {
+    if (scrollY + innerHeight >= document.documentElement.scrollHeight - 4) return "foot";
+    return areas.filter((a) => a.getBoundingClientRect().top < innerHeight * 0.3).pop()?.id || "home";
+  }
+  let settle;
+  addEventListener("scroll", () => { clearTimeout(settle); settle = setTimeout(() => FX.theme(settledIn()), 700); }, { passive: true });
 
   /* ── Brass bells ring when tapped ── */
   document.querySelectorAll("[data-bell]").forEach((b) => {

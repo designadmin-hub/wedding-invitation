@@ -153,11 +153,51 @@
       step++;
     }
   }
+  /* Each part of the page can have its own tune (config.js, "music"). When the visitor settles in another part, the tune
+     fades out and that part's tune fades in. iPhones don't let a page change the volume, so there the new tune waits for the
+     current one to end instead of cutting it off. */
+  const LOUD = 0.7, setting = (window.WEDDING && window.WEDDING.music) || "";
+  const tunes = typeof setting === "string" ? { home: { src: setting } } : setting;
+  const tuneFor = (part) => tunes[part] || tunes.home || Object.values(tunes)[0] || {};
+  let part = "home", current = null, wanted = false, canFade = true, since = 0, fader = 0, waiting = 0, heard = () => {};
+  function fade(to, ms, then) {
+    clearInterval(fader);
+    const from = track.volume, t0 = performance.now();
+    if (!canFade) { if (then) then(); return; }
+    fader = setInterval(() => {
+      const k = Math.min(1, (performance.now() - t0) / ms);
+      track.volume = from + (to - from) * k;
+      if (k === 1) { clearInterval(fader); if (then) then(); }
+    }, 40);
+  }
+  function start(quiet) {
+    const next = tuneFor(part);
+    if (next !== current) { current = next; track.src = next.src; since = performance.now(); }
+    if (canFade) track.volume = quiet ? 0 : LOUD;
+    return track.play().then(() => { if (quiet) fade(LOUD, 700); heard(current.name || ""); return true; }, () => false);
+  }
+  function theme(name) {
+    part = name;
+    clearTimeout(waiting);
+    if (!wanted || !canFade || tuneFor(part) === current) return;
+    new Audio(tuneFor(part).src).preload = "auto";
+    // Never hurry from tune to tune: each one gets at least six seconds
+    waiting = setTimeout(() => {
+      if (wanted && tuneFor(part) !== current) fade(0, 900, () => { if (wanted) start(true); });
+    }, Math.max(0, 6000 - (performance.now() - since)));
+  }
   function music(on) {
-    const src = (window.WEDDING && window.WEDDING.music) || "";
-    if (src) {
-      if (!track) { track = new Audio(src); track.loop = true; track.volume = 0.7; }
-      if (on) return track.play().then(() => true, () => false);
+    if (tuneFor("home").src) {
+      if (!track) {
+        track = new Audio();
+        track.volume = 0.5;
+        canFade = track.volume === 0.5;
+        track.addEventListener("ended", () => { if (wanted) start(false); });
+      }
+      wanted = on;
+      clearInterval(fader);
+      clearTimeout(waiting);
+      if (on) return start(false);
       track.pause();
       return Promise.resolve(false);
     }
@@ -172,5 +212,5 @@
     return Promise.resolve(on);
   }
 
-  window.FX = { burst, rain, bell, music, calm };
+  window.FX = { burst, rain, bell, music, theme, onTune: (fn) => { heard = fn; }, calm };
 }

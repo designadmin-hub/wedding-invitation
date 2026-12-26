@@ -49,8 +49,14 @@ window.WEDDING = {
   // your illustration (not on the page at the moment). courtyard-tall.webp is the painting with extra sky, for the first screen,
   // and couple-standing.webp is the picture of you two standing in it.
 
-  // The music: "Oonjal", a tune written for this invitation (its score is in tools/render-music.js). It starts when the doors open and repeats.
-  // To change it, put another MP3 in assets/music and name it here.
-  // Left empty, the music button plays a soft synthesised tanpura drone.
-  music: "assets/music/oonjal.mp3"
+  // The music: five short tunes written for this invitation (scores in tools/render-music.js), one for each part of the page.
+  // The first starts when the doors open. To change one, put another MP3 in assets/music and name it here.
+  // For a single tune everywhere use music: "assets/music/oonjal.mp3"; left empty, the button plays a soft synthesised tanpura drone.
+  music: {
+    home:    { name: "Mangala Isai", src: "assets/music/mangala-isai.mp3" }, // first screen: nadaswarams
+    when:    { name: "Getti Melam",  src: "assets/music/getti-melam.mp3" },  // countdown: wedding drums
+    venue:   { name: "Nalangu",      src: "assets/music/nalangu.mp3" },      // venue: playful, with claps
+    moments: { name: "Ninaivugal",   src: "assets/music/ninaivugal.mp3" },   // photos: veena, flute and violin
+    foot:    { name: "Oonjal",       src: "assets/music/oonjal.mp3" }        // thank you: the wedding swing
+  }
 };

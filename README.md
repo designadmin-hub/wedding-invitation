@@ -19,7 +19,17 @@ Each photo is cropped to fit its frame and opens full size when tapped. If a fac
 
 ## The music
 
-`assets/music/oonjal.mp3` is "Oonjal", an original one-minute tune in raga Mohanam written for this invitation. The score and instruments are in `tools/render-music.js`; run `node tools/render-music.js` on Windows to record it again.
+Five short original tunes, written for this invitation, follow the visitor down the page:
+
+| Part | Tune | Raga | Feel |
+|---|---|---|---|
+| First screen | Mangala Isai | Hamsadhwani | Stately nadaswarams after a conch |
+| Countdown | Getti Melam | Madhyamavati | Fast wedding drums |
+| Venue | Nalangu | Harikambhoji | Playful, with claps |
+| Our moments | Ninaivugal | Kalyani | Gentle veena, flute and violin |
+| Thank you | Oonjal | Mohanam | The wedding swing |
+
+The scores and instruments are in `tools/render-music.js`. Run `node tools/render-music.js` on Windows to record them again, or add a name (`nalangu`) to record one. Which tune plays where is set under `music` in `js/config.js`.
 
 ## Run it locally
 
