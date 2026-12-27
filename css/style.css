@@ -349,12 +349,6 @@ h2{text-align:center;font:500 34px/1.15 var(--display);color:var(--maroon);margi
 /* each photo waits under a foil (js/scratch.js) that rubs away. Up and down still scrolls the page */
 .foil{position:absolute;z-index:1;inset:0;width:100%;height:100%;touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:opacity .7s ease}
 .foil.gone{opacity:0;pointer-events:none}
-/* a hand rubs the first card, until a guest has scratched one */
-.poke{position:absolute;z-index:2;right:26%;bottom:0;width:54px;height:54px;pointer-events:none;filter:drop-shadow(0 3px 5px rgba(58,20,12,.45));transition:opacity .4s}
-.tried .poke{opacity:0}
-.ph .poke svg{inset:0;margin:0;width:54px;overflow:visible;fill:#fffaf0;stroke:var(--maroon);stroke-width:1.4;stroke-linejoin:round;transform-origin:50% 90%;will-change:transform;animation:rubbing 1.7s ease-in-out infinite}
-.poke path + path{fill:none;stroke-linecap:round;opacity:.55}
-@keyframes rubbing{0%,100%{transform:translate(-30px,-2px) rotate(-16deg)}25%{transform:translate(0,-6px) rotate(-6deg)}50%{transform:translate(30px,-2px) rotate(4deg)}75%{transform:translate(0,3px) rotate(-6deg)}}
 .ph.empty::after{content:"";position:absolute;inset:0;transform:translateX(-110%);
   background:linear-gradient(105deg,transparent 35%,rgba(255,250,235,.45) 50%,transparent 65%);animation:sheen 5s ease-in-out 1s infinite}
 .polaroid:nth-child(even) .ph.empty::after{animation-delay:2.5s}

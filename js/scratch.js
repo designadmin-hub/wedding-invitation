@@ -95,8 +95,8 @@
     }
   }
 
-  /* box: the frame holding the photo. on.start runs at the first scratch, on.rub(x, y) while scratching and
-     on.done(x, y) once enough of the foil has gone; x and y are places on the screen. */
+  /* box: the frame holding the photo. on.rub(x, y) runs while scratching and on.done(x, y) once
+     enough of the foil has gone; x and y are places on the screen. */
   window.scratchCard = function (box, look, on, calm) {
     const cv = document.createElement("canvas"), ctx = cv.getContext("2d");
     cv.className = "foil";
@@ -133,7 +133,7 @@
       return [b.left + b.width / 2 + dx * Math.cos(a) - dy * Math.sin(a), b.top + b.height / 2 + dx * Math.sin(a) + dy * Math.cos(a)];
     }
     function rub(a, b) {
-      if (!touched) { touched = true; on.start(); }
+      touched = true;
       const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy);
       ctx.globalCompositeOperation = "destination-out";
       ctx.fillStyle = ctx.strokeStyle = "#000";
@@ -166,7 +166,7 @@
     // A tap, or the keyboard, scratches the whole card by itself
     function scratchAll() {
       if (done || run) return;
-      if (!touched) { touched = true; on.start(); }
+      touched = true;
       if (calm) return finish(...toScreen(w / 2, h / 2));
       const rows = 5, pts = [];
       for (let i = 0; i <= rows; i++) pts.push([i % 2 ? w * 0.92 : w * 0.08, h * (0.1 + 0.8 * i / rows)]);

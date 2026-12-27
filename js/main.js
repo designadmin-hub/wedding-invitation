@@ -57,7 +57,6 @@
   }
   function hide(f, i) {
     cards.set(f, scratchCard(f.querySelector(".ph"), (i + (i >> 1)) % 2 ? "silk" : "gold", {
-      start: () => frames.classList.add("tried"),
       rub: (x, y) => FX.dust(x, y, (i + (i >> 1)) % 2),
       done: (x, y) => {
         f.classList.add("shown");
@@ -85,12 +84,6 @@
       if (focus) img.style.objectPosition = `50% ${focus}`;
       ph.classList.remove("empty");
       ph.replaceChildren(img);
-      // A hand rubs the first card to show what to do. It leaves once a guest has tried one.
-      if (!cards.size) {
-        ph.insertAdjacentHTML("beforeend", '<span class="poke" aria-hidden="true"><svg viewBox="0 0 52 52">' +
-          '<path d="M18 31V11a3 3 0 0 1 6 0v11.2a3 3 0 0 1 6 1.2v1.4a3 3 0 0 1 6 1.4v1.3a2.8 2.8 0 0 1 5.6 1V33c0 7-5 12-12 12h-3c-5 0-8-2-10.500-5.400L9.900 31.400a3 3 0 0 1 4.800-3.600z"/>' +
-          '<path d="M24 22v7M30 24v5.500M36 26v4.500"/></svg></span>');
-      }
       f.dataset.src = src;
       f.dataset.n = i + 1;
       f.tabIndex = 0;
@@ -255,7 +248,6 @@
       document.documentElement.style.scrollBehavior = "";
       body.classList.remove("opened");
       frames.querySelectorAll(".shown").forEach(veil);
-      frames.classList.remove("tried");
       gate.classList.remove("open");
       gate.focus({ preventScroll: true });
       opened = false;
