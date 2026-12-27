@@ -28,7 +28,7 @@ window.WEDDING = {
   },
 
   // The line under "Our moments"
-  momentsText: "Just the two of us, one selfie at a time. Scratch a card to reveal each one.",
+  momentsText: "Smiles, laughter and a whole lot of love.",
 
   // Photos for "Our moments". They wait under gold and maroon scratch cards. Put the pictures in the assets/photos folder and list them here.
   // An empty "" shows a placeholder frame. The frames come in different sizes, in this order.
