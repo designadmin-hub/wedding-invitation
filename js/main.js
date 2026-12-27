@@ -33,7 +33,7 @@
 
   set("#vName", V.name);
   const end = new Date(mu.getTime() + (W.hours || 2) * 36e5);
-  const until = fTime.format(end).replace(/^12:00\s*PM$/i, "12 noon");
+  const until = fTime.format(end).replace(/^12:00\s*PM$/i, "12 Noon");
   set("#vMeta", [fShort.format(mu), `${time} to ${until}`, V.city].filter(Boolean).map((s) => s.replace(/\s/g, "\u00a0")).join(" · ")); // each part stays on one line
   $("#vMap").href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(V.mapQuery || `${V.name}, ${V.address}`);
   const z = (d) => d.toISOString().replace(/[-:]|\.\d{3}/g, "");
@@ -53,7 +53,7 @@
   const blank = frames.firstElementChild;
   const shots = Array.isArray(W.moments) && W.moments.length ? W.moments : ["", "", "", "", "", ""];
   frames.textContent = "";
-  // Each photo waits under a scratch card. A finger has to scratch a little of it to see the photo; a tap then opens it large.
+  // Each photo waits under a scratch card. One stroke or a tap reveals it; a tap on the photo then opens it large.
   const cards = new Map();
   function veil(f) {
     f.classList.remove("shown");
@@ -62,11 +62,11 @@
   }
   function hide(f, i) {
     cards.set(f, scratchCard(f.querySelector(".ph"), (i + (i >> 1)) % 2 ? "silk" : "gold", {
-      rub: (x, y) => FX.dust(x, y, (i + (i >> 1)) % 2),
+      rub: (x, y, speed) => { FX.dust(x, y, (i + (i >> 1)) % 2); FX.scrape(speed); },
       done: (x, y) => {
         f.classList.add("shown");
         f.setAttribute("aria-label", `Open photo ${f.dataset.n}`);
-        FX.chime();
+        FX.hush();
         FX.burst(x, y, 14);
       }
     }, FX.calm));
@@ -75,8 +75,8 @@
     const card = cards.get(f);
     if (performance.now() - card.liftedAt < 400) return; // the end of a scratch, not a tap
     if (card.done) openPhoto(f);
-    else if (e.type === "keydown" || !e.detail) card.scratchAll();
-    else if (e.target.matches(".foil")) card.dab(e.clientX, e.clientY);
+    else if (e.type === "keydown" || !e.detail) card.stroke();
+    else card.stroke(e.clientX, e.clientY);
   }
   shots.forEach((shot, i) => {
     const { src, focus } = typeof shot === "object" && shot ? shot : { src: shot };

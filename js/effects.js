@@ -143,21 +143,47 @@
       o.stop(t0 + dec + 0.1);
     });
   }
-  // Two soft rising notes when a photo is revealed
-  function chime() {
+  // A faint, soft brush of a finger on foil. It lasts as long as the finger moves and is a touch louder when that is fast.
+  let grit = null, rasp = null;
+  function scrape(speed) {
     const a = audio();
     if (!a) return;
-    [[933.4, 0, 0.14, 0.8], [1244.5, 0.12, 0.12, 1.3], [2489, 0.12, 0.014, 0.5]].forEach(([freq, at, amp, dec]) => {
-      const o = a.createOscillator(), g = a.createGain(), t0 = a.currentTime + 0.02 + at;
-      o.type = "sine";
-      o.frequency.value = freq;
-      g.gain.setValueAtTime(0.0001, t0);
-      g.gain.linearRampToValueAtTime(amp, t0 + 0.012);
-      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dec);
-      o.connect(g).connect(master);
-      o.start(t0);
-      o.stop(t0 + dec + 0.05);
-    });
+    if (!grit) {
+      grit = a.createBuffer(1, Math.round(a.sampleRate * 1.3), a.sampleRate);
+      const d = grit.getChannelData(0), fall = Math.exp(-1 / (a.sampleRate * 0.0035));
+      for (let i = 0, grain = 0; i < d.length; i++) {
+        if (Math.random() < 170 / a.sampleRate) grain = 0.4 + Math.random() * 0.6;
+        d[i] = (Math.random() * 2 - 1) * (0.45 + 0.55 * grain);
+        grain *= fall;
+      }
+    }
+    const t = a.currentTime, force = Math.min(1, speed / 1.1);
+    if (!rasp) {
+      const src = a.createBufferSource(), hp = a.createBiquadFilter(), bp = a.createBiquadFilter(), lp = a.createBiquadFilter(), g = a.createGain();
+      src.buffer = grit;
+      src.loop = true;
+      hp.type = "highpass"; hp.frequency.value = 500;
+      bp.type = "bandpass"; bp.frequency.value = 1500; bp.Q.value = 0.7;
+      lp.type = "lowpass"; lp.frequency.value = 2800; // no hiss
+      g.gain.value = 0;
+      src.connect(hp).connect(bp).connect(lp).connect(g).connect(master);
+      src.start(t, Math.random());
+      rasp = { src, bp, g, end: 0 };
+    }
+    const { src, bp, g } = rasp;
+    g.gain.cancelScheduledValues(t);
+    g.gain.setTargetAtTime(0.065 + 0.03 * force, t, 0.03);
+    g.gain.setTargetAtTime(0, t + 0.07, 0.04);
+    bp.frequency.setTargetAtTime(1400 + 500 * force, t, 0.03);
+    clearTimeout(rasp.end);
+    rasp.end = setTimeout(() => { src.stop(); rasp = null; }, 450);
+  }
+  // The photo is showing: stop scratching at once
+  function hush() {
+    if (!rasp) return;
+    const t = ac.currentTime;
+    rasp.g.gain.cancelScheduledValues(t);
+    rasp.g.gain.setTargetAtTime(0, t, 0.012);
   }
   function pluck(freq, t0) {
     const a = ac, g = a.createGain(), lp = a.createBiquadFilter();
@@ -247,5 +273,5 @@
     return Promise.resolve(on);
   }
 
-  window.FX = { burst, dust, rain, bell, chime, wake: audio, music, theme, onTune: (fn) => { heard = fn; }, calm };
+  window.FX = { burst, dust, rain, bell, scrape, hush, wake: audio, music, theme, onTune: (fn) => { heard = fn; }, calm };
 }

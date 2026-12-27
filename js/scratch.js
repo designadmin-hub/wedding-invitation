@@ -1,4 +1,4 @@
-/* Scratch cards: a foil that hides a photo and rubs away under the finger. Exposes window.scratchCard. */
+/* Scratch cards: a foil that hides a photo until one stroke of the finger, or a tap, takes it off. Exposes window.scratchCard. */
 {
   const LOTUS = [ // the lotus from index.html, drawn 64 × 34
     [1, "M32 2C38 9 39.5 19 32 30C24.5 19 26 9 32 2Z"],
@@ -10,7 +10,7 @@
     gold: { base: ["#f9e8b4", "#e2b655", "#f5da93", "#cf9b3e", "#ecca7c"], line: "rgba(128,76,18,.3)", lift: "rgba(255,250,222,.55)", frame: "rgba(122,31,43,.62)" },
     silk: { base: ["#922a3b", "#74192a", "#87222f", "#641322", "#7d1f2f"], line: "rgba(243,209,130,.5)", lift: "rgba(40,4,12,.35)", frame: "rgba(243,209,130,.85)" }
   };
-  const GRID = 12, ENOUGH = 0.32; // the rest of the foil fades once this much has been scratched
+  const STROKE = 0.6; // the rest of the foil fades once a stroke is this long, as a share of the card's width, or when the finger lifts
 
   function paint(ctx, w, h, look) {
     const L = LOOKS[look];
@@ -83,15 +83,14 @@
     ctx.restore();
   }
 
-  /* box: the frame holding the photo. on.rub(x, y) runs while scratching and on.done(x, y) once
-     enough of the foil has gone; x and y are places on the screen. */
+  /* box: the frame holding the photo. on.rub(x, y, speed) runs while scratching and on.done(x, y) once
+     the photo is revealed; x and y are places on the screen and speed is in pixels per millisecond. */
   window.scratchCard = function (box, look, on, calm) {
     const cv = document.createElement("canvas"), ctx = cv.getContext("2d");
     cv.className = "foil";
     box.append(cv);
-    let w = 0, h = 0, R = 0, touched = false, done = false, down = null, moving = false, run = 0;
-    let cells = new Uint8Array(GRID * GRID), clear = 0;
-    const card = { liftedAt: -1e4, cover, dab, scratchAll, get done() { return done; } };
+    let w = 0, h = 0, R = 0, touched = false, done = false, down = null, moving = false, gone = 0, last = 0, run = 0;
+    const card = { liftedAt: -1e4, cover, stroke, get done() { return done; } };
 
     function draw() {
       w = box.clientWidth; h = box.clientHeight;
@@ -99,13 +98,12 @@
       const d = Math.min(3, Math.max(2, window.devicePixelRatio || 1));
       cv.width = Math.round(w * d); cv.height = Math.round(h * d);
       ctx.setTransform(cv.width / w, 0, 0, cv.height / h, 0, 0);
-      R = Math.max(14, Math.min(23, w * 0.115));
+      R = Math.max(16, Math.min(32, w * 0.15));
       paint(ctx, w, h, look);
     }
     function cover() {
       cancelAnimationFrame(run);
-      run = 0; touched = done = moving = false; down = null; clear = 0;
-      cells = new Uint8Array(GRID * GRID);
+      run = gone = 0; touched = done = moving = false; down = null;
       draw();
       cv.classList.remove("gone");
     }
@@ -136,12 +134,6 @@
         ctx.moveTo(x + s, y); ctx.arc(x, y, s, 0, 6.283);
       }
       ctx.fill();
-      for (let i = 0; i < cells.length; i++) {
-        if (cells[i]) continue;
-        const x = (i % GRID + 0.5) * w / GRID, y = (Math.floor(i / GRID) + 0.5) * h / GRID;
-        const k = len ? Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (len * len))) : 0;
-        if (Math.hypot(x - a[0] - dx * k, y - a[1] - dy * k) < R) { cells[i] = 1; clear++; }
-      }
     }
     function finish(x, y) {
       if (done) return;
@@ -151,40 +143,32 @@
       cv.classList.add("gone");
       on.done(x, y);
     }
-    // A tap only takes off a small spot, which shows that the card is there to be scratched
-    function dab(x, y) {
-      if (done || run) return;
-      const p = toCard(x, y);
-      rub([p[0] - 7, p[1] + 2], [p[0] + 7, p[1] - 2]);
-      on.rub(x, y);
-      if (clear / cells.length > ENOUGH) finish(x, y);
-    }
-    // With a keyboard the card scratches itself
-    function scratchAll() {
+    // A tap, or a key press, makes the card scratch itself: one quick stroke through the place that was tapped
+    function stroke(x, y) {
       if (done || run) return;
       touched = true;
-      if (calm) return finish(...toScreen(w / 2, h / 2));
-      const rows = 5, pts = [];
-      for (let i = 0; i <= rows; i++) pts.push([i % 2 ? w * 0.92 : w * 0.08, h * (0.1 + 0.8 * i / rows)]);
-      const at = (k) => { const s = Math.min(rows - 1e-6, k * rows), i = Math.floor(s), f = s - i, e = f * f * (3 - 2 * f); return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * e, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f]; };
-      let t0 = 0, prev = pts[0];
+      const mid = x === undefined ? h / 2 : Math.max(h * 0.24, Math.min(h * 0.76, toCard(x, y)[1]));
+      if (calm) return finish(...toScreen(w / 2, mid));
+      const at = (k) => [w * (0.1 + 0.8 * k), mid + h * (0.09 - 0.18 * k) - Math.sin(k * Math.PI) * h * 0.035];
+      let t0 = 0, before = 0, k0 = 0;
       const step = (t) => {
-        t0 = t0 || t;
-        const k = Math.min(1, (t - t0) / 1000), from = (t0 === t ? 0 : prev.k);
-        for (let j = 1; j <= 6; j++) { const p = at(from + (k - from) * j / 6); rub(prev, p); prev = p; }
-        prev.k = k;
-        on.rub(...toScreen(...prev));
-        if (k === 1) { run = 0; return finish(...toScreen(w / 2, h / 2)); }
+        if (!t0) { t0 = before = t; run = requestAnimationFrame(step); return; }
+        const p = Math.min(1, (t - t0) / 420), k = p * p * (3 - 2 * p);
+        for (let j = 0; j < 4; j++) rub(at(k0 + (k - k0) * j / 4), at(k0 + (k - k0) * (j + 1) / 4));
+        on.rub(...toScreen(...at(k)), (k - k0) * w * 0.8 / Math.max(1, t - before));
+        k0 = k; before = t;
+        if (p === 1) return finish(...toScreen(...at(0.5)));
         run = requestAnimationFrame(step);
       };
-      prev.k = 0;
       run = requestAnimationFrame(step);
     }
 
     cv.addEventListener("pointerdown", (e) => {
       if (done || run || e.button || !e.isPrimary) return;
       down = [e.clientX, e.clientY];
+      last = e.timeStamp;
       moving = false;
+      gone = 0;
     });
     cv.addEventListener("pointermove", (e) => {
       if (!down || done) return;
@@ -195,14 +179,18 @@
         moving = true;
         try { cv.setPointerCapture(e.pointerId); } catch (err) { /* the finger has already left */ }
       }
+      const len = Math.hypot(dx, dy);
       rub(toCard(...down), toCard(e.clientX, e.clientY));
+      on.rub(e.clientX, e.clientY, len / Math.max(1, e.timeStamp - last));
       down = [e.clientX, e.clientY];
-      on.rub(e.clientX, e.clientY);
-      if (clear / cells.length > ENOUGH) finish(e.clientX, e.clientY);
+      last = e.timeStamp;
+      gone += len;
+      if (gone > w * STROKE) finish(e.clientX, e.clientY);
     });
     const lift = () => { if (moving) card.liftedAt = performance.now(); down = null; moving = false; };
-    cv.addEventListener("pointerup", lift);
-    cv.addEventListener("pointercancel", lift);
+    // One stroke is enough, however short
+    cv.addEventListener("pointerup", (e) => { if (moving) finish(e.clientX, e.clientY); lift(); });
+    cv.addEventListener("pointercancel", lift); // the page has started to scroll instead
 
     draw();
     if ("ResizeObserver" in window) new ResizeObserver(() => { if (!touched && Math.abs(box.clientWidth - w) > 1) draw(); }).observe(box);

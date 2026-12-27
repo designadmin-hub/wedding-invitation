@@ -172,15 +172,16 @@ h2,h3,p{margin:0;text-wrap:balance}
 /* ── First screen: the painting fills it, whatever the phone's height ──
    .far is the painting with its sky and pillars continued downwards (courtyard-tall.webp), held to the top.
    .near is the lower part of the original (from row 412 of 1104), held to the bottom and blended into .far.
-   The couple stand on the courtyard floor, --tall high; the lettering takes the sky above them.
+   A carved balcony (hero-balcony.webp) runs along the bottom, its rail --ledge high. The couple stand behind it, --tall high,
+   and hide the flat lower edge of their picture there. The lettering takes the sky above them.
    --u is the unit for the lettering: 1% of the width. */
-.hero{position:relative;min-height:max(100svh,calc(min(100vw,480px)*1.62))}
-.scene{--strip:calc(40px + env(safe-area-inset-bottom,0px));--floor-y:calc(var(--strip) + 2cqw);--tall:min(128cqw,calc(100cqh - var(--floor-y) - 72cqw));position:absolute;inset:0;isolation:isolate;container-type:size;overflow:hidden;
-  background:linear-gradient(to top,var(--paper),#edcfa3 calc(var(--strip)*1.3))}
+.hero{position:relative;min-height:max(100svh,calc(min(100vw,480px)*1.68))}
+.scene{--ledge:26.7cqw;--floor-y:calc(var(--ledge) + 5cqw);--foot:calc(var(--ledge) - 2.4cqw);--tall:min(113cqw,calc((100cqh - 92cqw)/1.07));position:absolute;inset:0;isolation:isolate;container-type:size;overflow:hidden;
+  background:linear-gradient(to top,#b48a5e var(--ledge),#d6b189 calc(var(--floor-y) + 1cqw))}
 .far,.near{position:absolute;left:0;right:0}
-.far{top:0;bottom:calc(var(--strip) + 60cqw);background:url(../assets/courtyard-tall.webp) 0 0/100% auto no-repeat;transform-origin:50% 0}
-.near{z-index:1;bottom:var(--strip);aspect-ratio:736/692;background:url(../assets/background.webp) 0 100%/100% auto no-repeat;transform-origin:50% 100%;
-  -webkit-mask-image:linear-gradient(transparent,#000 2.6%,#000 95%,transparent);mask-image:linear-gradient(transparent,#000 2.6%,#000 95%,transparent)}
+.far{top:0;bottom:calc(var(--floor-y) + 60cqw);background:url(../assets/courtyard-tall.webp) 0 0/100% auto no-repeat;transform-origin:50% 0}
+.near{z-index:1;bottom:var(--floor-y);aspect-ratio:736/692;background:url(../assets/background.webp) 0 100%/100% auto no-repeat;transform-origin:50% 100%;
+  -webkit-mask-image:linear-gradient(transparent,#000 2.6%,#000 97%,transparent);mask-image:linear-gradient(transparent,#000 2.6%,#000 97%,transparent)}
 .hero .rays{inset:0 0 auto;height:150cqw}
 
 /* morning mist over the trees */
@@ -213,20 +214,22 @@ h2,h3,p{margin:0;text-wrap:balance}
 @keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-9%) rotate(2deg)}}
 
 /* names and date in the sky above the couple */
-.hero-copy{--u:1cqw;position:absolute;z-index:3;left:0;right:0;top:15cqw;bottom:calc(var(--floor-y) + var(--tall) + 5cqw);
+.hero-copy{--u:1cqw;position:absolute;z-index:3;left:0;right:0;top:15cqw;bottom:calc(var(--foot) + var(--tall)*1.07 + 3.5cqw);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*3);text-align:center;pointer-events:none}
 .crest{position:relative;flex:none;display:flex;flex-direction:column;align-items:center}
 .crest::before{content:"";position:absolute;inset:-30% -8%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,251,238,.9),rgba(255,247,226,.5) 60%,transparent)}
 .crest>*{position:relative}
-.couple{position:absolute;z-index:2;left:50%;bottom:var(--floor-y);height:var(--tall);aspect-ratio:620/1440;translate:-50% 0;pointer-events:none}
-.couple::before{content:"";position:absolute;left:-6%;right:-6%;bottom:-1.6%;height:5%;border-radius:50%;background:radial-gradient(closest-side,rgba(74,38,10,.5),rgba(74,38,10,.2) 60%,transparent)}
-.couple .us{position:relative;display:block;width:100%;height:100%;filter:drop-shadow(0 0 1px rgba(120,70,25,.6)) drop-shadow(0 5px 12px rgba(90,48,12,.3))}
+.couple{position:absolute;z-index:2;left:50%;bottom:var(--foot);height:var(--tall);aspect-ratio:1032/1370;translate:-48% 0;pointer-events:none}
+.couple .us{position:relative;display:block;width:100%;height:100%;filter:drop-shadow(0 0 1px rgba(120,70,25,.45)) drop-shadow(0 4px 12px rgba(90,48,12,.26))}
 /* the ring sits behind their heads and shoulders */
-.couple .halo{position:absolute;left:50%;top:30%;width:calc(var(--tall)*.67);height:calc(var(--tall)*.67);margin:calc(var(--tall)*-.335) 0 0 calc(var(--tall)*-.335);border-radius:50%;background:radial-gradient(closest-side,rgba(255,251,238,.95) 40%,rgba(255,243,214,.72) 72%,transparent);animation:spin 160s linear infinite}
+.couple .halo{position:absolute;left:48%;top:23%;width:calc(var(--tall)*.6);height:calc(var(--tall)*.6);margin:calc(var(--tall)*-.3) 0 0 calc(var(--tall)*-.3);border-radius:50%;background:radial-gradient(closest-side,rgba(255,251,238,.95) 40%,rgba(255,243,214,.72) 72%,transparent);animation:spin 160s linear infinite}
+/* the balcony, with the shade it keeps on whoever stands behind it */
+.balcony{position:absolute;z-index:3;left:0;right:0;bottom:0;aspect-ratio:1440/396;background:url(../assets/hero-balcony.webp) 0 0/100% 100% no-repeat;pointer-events:none}
+.balcony::before{content:"";position:absolute;left:0;right:0;bottom:97%;height:26%;background:linear-gradient(to top,rgba(74,38,10,.36),rgba(74,38,10,.1) 45%,transparent)}
 @keyframes spin{to{rotate:360deg}}
 .lotus{width:calc(var(--u)*9);height:auto;margin-bottom:calc(var(--u)*1.4)}
 .lead{font:700 max(9px,calc(var(--u)*3))/1.5 var(--sans);letter-spacing:.34em;text-indent:.34em;text-transform:uppercase;color:var(--kumkum)}
-.names{display:flex;align-items:baseline;justify-content:center;gap:.2em;margin:calc(var(--u)*.6) 0 0;font:italic 400 calc(var(--u)*10.2)/1.1 var(--display);white-space:nowrap}
+.names{display:flex;align-items:baseline;justify-content:center;gap:.2em;margin:calc(var(--u)*.6) 0 0;font:italic 400 calc(var(--u)*9.5)/1.1 var(--display);white-space:nowrap}
 .names .line{display:block;overflow:hidden;padding:.02em .2em .3em;margin:0 -.2em -.2em}
 /* a glint of gold foil passes over the letters now and then */
 .names .line>span{display:inline-block;padding:0 .14em .24em;margin:0 -.14em -.24em;color:transparent;-webkit-background-clip:text;background-clip:text;
@@ -242,13 +245,14 @@ h2,h3,p{margin:0;text-wrap:balance}
 .when span:first-child{text-align:right}.when span:last-child{text-align:left}
 .year{font:400 calc(var(--u)*4.2)/1.3 var(--display);font-variant-numeric:lining-nums;letter-spacing:.3em;text-indent:.3em;color:var(--brass)}
 
-.cue{position:absolute;z-index:3;left:50%;bottom:env(safe-area-inset-bottom,0px);margin-left:-22px;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;animation:cue 2s ease-in-out infinite}
-.cue svg{width:26px;height:26px;fill:none;stroke:var(--maroon);stroke-width:2;stroke-linecap:round}
-@keyframes cue{50%{transform:translateY(5px)}}
+/* the gold wheel from the temple doors, set in the middle of the balcony */
+.cue{position:absolute;z-index:4;left:50%;bottom:2.700cqw;margin-left:-9.8cqw;display:grid;place-items:center;width:19.6cqw;height:19.6cqw;border-radius:50%;background:url(../assets/temple-seal.webp) 50%/100% no-repeat}
+.cue svg{width:6.4cqw;height:6.4cqw;fill:none;stroke:var(--maroon);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;animation:cue 2s ease-in-out infinite}
+@keyframes cue{0%,100%{transform:translateY(-1px)}50%{transform:translateY(3px)}}
 
 /* entrance, after the doors open */
 .js .far,.js .near{transform:scale(1.1)}
-.js .crest>:not(.names),.js .crest::before,.js .date>*,.js .couple>*,.js .couple::before,.js .scene>.cue{opacity:0}
+.js .crest>:not(.names),.js .crest::before,.js .date>*,.js .couple>*,.js .scene>.cue{opacity:0}
 .js .crest>.lead,.js .date>*{translate:0 14px}
 .js .couple .halo{scale:.7}
 .js .couple .us{translate:0 3%}
@@ -257,7 +261,6 @@ body.opened .far,body.opened .near{animation:settle 6s cubic-bezier(.2,.6,.2,1) 
 body.opened .crest::before{animation:rise 2s ease-out .1s forwards}
 body.opened .couple .halo{animation:halo 2.4s cubic-bezier(.2,.7,.2,1) .2s forwards,spin 160s linear infinite}
 body.opened .couple .us{animation:rise 1.5s cubic-bezier(.2,.7,.2,1) .35s forwards}
-body.opened .couple::before{animation:rise 1.500s ease .5s forwards}
 body.opened .crest>.lotus,body.opened .crest>.lead{animation:rise 1s cubic-bezier(.2,.7,.2,1) .5s forwards}
 body.opened .names .line>span{animation:lineup 1.2s cubic-bezier(.2,.8,.2,1) .7s forwards,foil 9s ease-in-out 3.4s infinite}
 body.opened .names .line:nth-child(2)>span{animation:lineup 1.2s cubic-bezier(.2,.8,.2,1) .9s forwards}
@@ -265,7 +268,7 @@ body.opened .names .line:nth-child(3)>span{animation-delay:1.05s,3.700s}
 body.opened .date>*{animation:rise 1s cubic-bezier(.2,.7,.2,1) 1.6s forwards}
 body.opened .date>:nth-child(2){animation-delay:1.75s}
 body.opened .date>:nth-child(3){animation-delay:1.9s}
-body.opened .scene>.cue{animation:rise 1s ease 2.4s forwards,cue 2s ease-in-out 3.4s infinite}
+body.opened .scene>.cue{animation:rise 1s ease 2.4s forwards}
 @keyframes settle{to{transform:none}}
 @keyframes rise{to{opacity:1;translate:0 0}}
 @keyframes halo{to{opacity:.9;scale:1}}
@@ -424,7 +427,7 @@ h2{text-align:center;font:500 34px/1.15 var(--display);color:var(--maroon);margi
 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
-  .js .crest>*,.js .crest::before,.js .date>*,.js .couple>*,.js .couple::before,.js .scene>.cue,.js .names .line>span{opacity:1;translate:none;transform:none;scale:none}
+  .js .crest>*,.js .crest::before,.js .date>*,.js .couple>*,.js .scene>.cue,.js .names .line>span{opacity:1;translate:none;transform:none;scale:none}
   .js .far,.js .near{transform:none}
   .birds{opacity:.62}
 }

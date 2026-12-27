@@ -24,7 +24,7 @@ window.WEDDING = {
 
   // Wedding date and start time in India Standard Time (+05:30). The countdown counts down to this.
   date: "2027-02-11T10:30:00+05:30",
-  // How long it lasts, in hours: 1.5 makes it 10:30 AM to 12 noon. Shown with the venue and used for the "Save date" calendar entry.
+  // How long it lasts, in hours: 1.5 makes it 10:30 AM to 12 Noon. Shown with the venue and used for the "Save date" calendar entry.
   hours: 1.5,
 
   venue: {
@@ -54,7 +54,7 @@ window.WEDDING = {
 
   // Pictures live in the assets folder: background.webp is the courtyard painting and couple.webp is
   // your illustration (not on the page at the moment). courtyard-tall.webp is the painting with extra sky, for the first screen,
-  // and couple-standing.webp is the picture of you two standing in it.
+  // couple-portrait.webp is the picture of you two in it and hero-balcony.webp is the carved balcony in front of you.
 
   // The music: "Getti Melam", nadaswaram and thavil written for this invitation (its score is in tools/render-music.js).
   // It stays off until a guest taps the music button, then repeats. To change it, put another MP3 in assets/music and name it here.
