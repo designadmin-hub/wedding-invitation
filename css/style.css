@@ -321,7 +321,7 @@ h2{text-align:center;font:500 34px/1.15 var(--display);color:var(--maroon);margi
 .paddy.r1{left:-8%}.paddy.r2{left:13%;width:24%;bottom:-6%;animation-delay:-1.500s}.paddy.r3{right:12%;width:24%;bottom:-6%;animation-delay:-2.600s}.paddy.r4{right:-9%;animation-delay:-.7s}
 @keyframes paddy{0%,100%{transform:skewX(-5deg)}50%{transform:skewX(7deg)}}
 .venue-card h3{font:500 28px/1.2 var(--display);color:var(--maroon);margin-top:2px}
-.vmeta{font-size:15px;letter-spacing:.02em;opacity:.9}
+.vmeta{text-wrap:balance;font-size:15px;letter-spacing:.02em;opacity:.9}
 .vbtns{display:flex;gap:10px;margin-top:20px;width:100%;max-width:340px}
 .vbtns .btn{flex:1;padding-left:12px;padding-right:12px}
 
@@ -359,6 +359,16 @@ h2{text-align:center;font:500 34px/1.15 var(--display);color:var(--maroon);margi
 .ph .seal svg{position:static;width:16px;aspect-ratio:64/34;margin:0;fill:initial}
 .shown .seal{opacity:0;scale:.4}
 @keyframes beckon{50%{transform:scale(1.12)}}
+/* the first photo has a tapping hand instead, until a guest has tapped a photo */
+.poke{position:absolute;z-index:2;inset:0;pointer-events:none;transition:opacity .5s;background:radial-gradient(150px 150px at 100% 100%,rgba(58,30,12,.72),rgba(58,30,12,.4) 45%,rgba(58,30,12,0))}
+.tried .poke,.polaroids:not(.tried) .poke + .seal{opacity:0}
+.poke span{position:absolute;right:14px;bottom:14px;width:58px;height:58px;transform:rotate(-45deg)}
+.ph .poke svg{inset:0;margin:0;width:58px;overflow:visible;fill:#fffaf0;stroke:var(--maroon);stroke-width:1.3;stroke-linejoin:round;transform-origin:50% 90%;will-change:transform;animation:poke 1.5s ease-in-out infinite}
+.poke path + path{fill:none;stroke-linecap:round;opacity:.55}
+.poke i{position:absolute;left:12px;top:1px;width:23px;height:23px;border:1.6px solid #f3d182;border-radius:50%;opacity:0;will-change:transform,opacity;animation:poke-ring 1.5s ease-out infinite}
+.poke i + i{animation-delay:.2s}
+@keyframes poke{0%,100%{transform:translate(5px,10px)}38%,50%{transform:scale(.93)}}
+@keyframes poke-ring{0%,34%{opacity:0;transform:scale(.2)}42%{opacity:1}100%{opacity:0;transform:scale(1.9)}}
 .ph.empty::after{content:"";position:absolute;inset:0;transform:translateX(-110%);
   background:linear-gradient(105deg,transparent 35%,rgba(255,250,235,.45) 50%,transparent 65%);animation:sheen 5s ease-in-out 1s infinite}
 .polaroid:nth-child(even) .ph.empty::after{animation-delay:2.5s}

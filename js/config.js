@@ -15,10 +15,10 @@ window.WEDDING = {
     first: "Vignesh"
   },
 
-  // Wedding date and time in India Standard Time (+05:30). The countdown counts down to this.
-  date: "2027-02-11T11:30:00+05:30",
-  // How long the wedding lasts, in hours. Only used for the end time of the "Save date" calendar entry.
-  hours: 2,
+  // Wedding date and start time in India Standard Time (+05:30). The countdown counts down to this.
+  date: "2027-02-11T10:30:00+05:30",
+  // How long it lasts, in hours: 1.5 makes it 10:30 AM to 12 noon. Shown with the venue and used for the "Save date" calendar entry.
+  hours: 1.5,
 
   venue: {
     name: "Vayalur Murugan Temple",
@@ -50,10 +50,12 @@ window.WEDDING = {
   // and couple-standing.webp is the picture of you two standing in it.
 
   // The music: "Getti Melam", nadaswaram and thavil written for this invitation (its score is in tools/render-music.js).
-  // It starts when the doors open and repeats. To change it, put another MP3 in assets/music and name it here.
+  // It stays off until a guest taps the music button, then repeats. To change it, put another MP3 in assets/music and name it here.
   // A part of the page can also have its own tune: add when, venue, moments or foot beside home, written the same way.
   // With music: "" the button plays a soft synthesised tanpura drone.
   music: {
     home: { name: "Getti Melam", src: "assets/music/muhurtham.mp3?v=3" }
-  }
+  },
+  // true starts the music by itself as the doors open; false leaves it off until a guest taps the button.
+  musicOnOpen: false
 };

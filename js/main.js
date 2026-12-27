@@ -27,10 +27,11 @@
   set("#hYear", part.year);
 
   set("#vName", V.name);
-  set("#vMeta", [fShort.format(mu), time, V.city].filter(Boolean).join(" · "));
+  const end = new Date(mu.getTime() + (W.hours || 2) * 36e5);
+  const until = fTime.format(end).replace(/^12:00\s*PM$/i, "12 noon");
+  set("#vMeta", [fShort.format(mu), `${time} to ${until}`, V.city].filter(Boolean).map((s) => s.replace(/\s/g, "\u00a0")).join(" · ")); // each part stays on one line
   $("#vMap").href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(V.mapQuery || `${V.name}, ${V.address}`);
   const z = (d) => d.toISOString().replace(/[-:]|\.\d{3}/g, "");
-  const end = new Date(mu.getTime() + (W.hours || 2) * 36e5);
   const cal = "https://calendar.google.com/calendar/render?action=TEMPLATE" +
     "&text=" + encodeURIComponent(`${couple}'s wedding`) +
     "&dates=" + z(mu) + "/" + z(end) +
@@ -61,6 +62,7 @@
     ph.style.setProperty("--y", pc((y - r.top) / r.height));
     void ph.offsetWidth;
     f.classList.add("shown");
+    frames.classList.add("tried");
     f.setAttribute("aria-label", `Open photo ${f.dataset.n}`);
     FX.burst(x, y, 14);
   }
@@ -83,6 +85,12 @@
       ph.classList.remove("empty");
       ph.replaceChildren(photo("mono"), photo("tint"));
       ph.insertAdjacentHTML("beforeend", '<span class="seal"><svg viewBox="0 0 64 34" aria-hidden="true"><use href="#lotus"/></svg></span>');
+      // A tapping hand on the first photo shows that photos can be tapped. It leaves once a guest has tried one.
+      if (!frames.querySelector(".poke")) {
+        ph.querySelector(".seal").insertAdjacentHTML("beforebegin", '<span class="poke" aria-hidden="true"><span><i></i><i></i><svg viewBox="0 0 52 52">' +
+          '<path d="M18 31V11a3 3 0 0 1 6 0v11.2a3 3 0 0 1 6 1.2v1.4a3 3 0 0 1 6 1.4v1.3a2.8 2.8 0 0 1 5.6 1V33c0 7-5 12-12 12h-3c-5 0-8-2-10.5-5.4L9.9 31.4a3 3 0 0 1 4.8-3.6z"/>' +
+          '<path d="M24 22v7M30 24v5.500M36 26v4.500"/></svg></span></span>');
+      }
       f.dataset.src = src;
       f.dataset.n = i + 1;
       f.tabIndex = 0;
@@ -216,7 +224,7 @@
     opened = true;
     timers.forEach(clearTimeout);
     timers = [];
-    if (withSound) { FX.bell(0); FX.bell(0.55); FX.bell(1.1); }
+    if (withSound) FX.bell(0);
     gate.classList.remove("shut");
     gate.classList.add("open");
     // The gold wheel turns, the doors swing in, petals fly out, then the visitor moves through into the courtyard.
@@ -225,7 +233,7 @@
     after(3100, () => { gate.classList.add("gone"); body.classList.remove("locked"); });
     after(3200, () => FX.rain(heroInView));
     after(4100, () => { gate.hidden = true; });
-    if (W.music && withSound && !playing && !muted) setMusic(true);
+    if (W.music && W.musicOnOpen && withSound && !playing && !muted) setMusic(true);
   }
   // "Open the doors again": light fills the screen, the page returns to the top behind it, and the doors close.
   function shut() {
@@ -244,6 +252,7 @@
       document.documentElement.style.scrollBehavior = "";
       body.classList.remove("opened");
       frames.querySelectorAll(".shown").forEach(veil);
+      frames.classList.remove("tried");
       gate.classList.remove("open");
       gate.focus({ preventScroll: true });
       opened = false;
