@@ -32,12 +32,6 @@
   // Date parts in India time, e.g. 13 / 2 / 2027
   var parts = {};
   fmt({ day: "numeric", month: "numeric", year: "numeric" }).formatToParts(start).forEach(function (p) { parts[p.type] = +p.value; });
-  function roman(n) {
-    var map = [[1000, "M"], [900, "CM"], [500, "D"], [400, "CD"], [100, "C"], [90, "XC"], [50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]];
-    var out = "";
-    map.forEach(function (m) { while (n >= m[0]) { out += m[1]; n -= m[0]; } });
-    return out;
-  }
   var pad2 = function (n) { return (n < 10 ? "0" : "") + n; };
 
   /* ── Fill the page ── */
@@ -59,7 +53,6 @@
   setText("closingMeta", pad2(parts.day) + " · " + pad2(parts.month) + " · " + parts.year + "  ·  " + (V.city || ""));
   $$("[data-mono=one]").forEach(function (t) { t.textContent = couple.one.charAt(0); });
   $$("[data-mono=two]").forEach(function (t) { t.textContent = couple.two.charAt(0); });
-  $$("[data-roman]").forEach(function (t) { t.textContent = roman(parts.day) + " · " + roman(parts.month) + " · " + roman(parts.year); });
 
   if (V.photo) {
     var vp = byId("venuePhoto");
@@ -91,7 +84,7 @@
       var ph = document.createElement("div");
       ph.className = "ph";
       ph.innerHTML = '<span class="ph-num"></span><span class="ph-cap">Photograph to come</span>';
-      ph.firstChild.textContent = roman(i + 1);
+      ph.firstChild.textContent = i + 1;
       ph.setAttribute("role", "img");
       ph.setAttribute("aria-label", "Placeholder for photograph " + (i + 1));
       if (src) {

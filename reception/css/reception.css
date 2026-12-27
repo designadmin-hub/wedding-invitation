@@ -115,17 +115,11 @@ main { position: relative; z-index: 2; }
   color: var(--gold);
 }
 .kicker span { margin-right: -.34em; }
-.kicker em {
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
-  font: italic 400 18px/1 var(--serif);
-  letter-spacing: 0;
-  text-transform: none;
-}
-.kicker em::after {
+/* A short gold line on each side of the words */
+.kicker::before, .kicker::after {
   content: "";
-  width: 30px; height: 1px;
+  flex: none;
+  width: 26px; height: 1px;
   background: var(--gold-45);
 }
 
@@ -457,7 +451,6 @@ html.intro .curtain {
 .mono-t { font-size: 104px; font-weight: 400; fill: var(--ivory); }
 .mono-v { font-size: 104px; font-weight: 300; font-style: italic; fill: var(--gold); }
 .mono-amp { font-size: 30px; font-style: italic; font-weight: 400; fill: var(--gold); }
-.mono-date { font-family: var(--sans) !important; font-size: 7px; font-weight: 600; letter-spacing: .32em; fill: var(--gold); }
 
 html.js .mono .mono-lines path { stroke-dasharray: 1; stroke-dashoffset: 1; }
 html.js .mono .mono-t,
@@ -468,8 +461,7 @@ html.js .mono .mono-v {
   stroke-dashoffset: 360;
   fill-opacity: 0;
 }
-html.js .mono .mono-amp,
-html.js .mono .mono-date { opacity: 0; }
+html.js .mono .mono-amp { opacity: 0; }
 
 .draw .mono .mono-lines path { animation: draw .8s var(--ease) forwards; }
 .draw .mono .mono-lines path:nth-child(3),
@@ -481,7 +473,6 @@ html.js .mono .mono-date { opacity: 0; }
 .draw .mono .mono-t { animation: draw .7s var(--ease) .15s forwards, fill-in .4s ease .5s forwards; }
 .draw .mono .mono-v { animation: draw .7s var(--ease) .25s forwards, fill-in .4s ease .6s forwards; }
 .draw .mono .mono-amp { animation: fade-in .4s ease .6s forwards; }
-.draw .mono .mono-date { animation: fade-in .4s ease .7s forwards; }
 
 @keyframes draw { to { stroke-dashoffset: 0; } }
 @keyframes fill-in { to { fill-opacity: 1; stroke-width: 0; } }
@@ -812,7 +803,7 @@ html.revealed .chandelier { opacity: 1; }
 html.js .reveal { opacity: 0; transform: translateY(26px); transition: opacity 1.3s var(--ease), transform 1.5s var(--ease); }
 html.js .reveal.in { opacity: 1; transform: none; }
 
-/* ── II. Countdown ── */
+/* ── Countdown ── */
 .count {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -848,7 +839,7 @@ html.js .reveal.in { opacity: 1; transform: none; }
 }
 .count-sec.over .count { display: none; }
 
-/* ── III. Venue ── */
+/* ── Venue ── */
 /* The venue follows straight on from the countdown */
 .count-sec.dressed { padding-bottom: var(--room); }
 .venue-sec { padding-top: 34px; padding-bottom: var(--room); }
@@ -974,7 +965,7 @@ html.js .venue-art.in .pal-tw { opacity: 1; }
 }
 .actions .btn { flex: 1 1 160px; }
 
-/* ── IV. Gallery: editorial, asymmetric, monochrome ── */
+/* ── Gallery: editorial, asymmetric, monochrome ── */
 /* The photographs follow straight on from the venue, like the venue from the countdown */
 .gallery-sec { padding: 40px 0 var(--room); }
 .gallery-sec .sec-head { padding: 0 var(--pad); }
@@ -1127,7 +1118,7 @@ html.js .frame.in figcaption { opacity: 1; }
 .interlude span { display: block; }
 .interlude em { display: block; font-style: italic; color: var(--gold); }
 
-/* ── V. Closing ── */
+/* ── Closing ── */
 .closing { padding-bottom: calc(150px + var(--safe-b)); }
 /* Everything here arrives quickly: it is the end of the page */
 html.js .closing .reveal { transition-duration: .5s, .55s; }
