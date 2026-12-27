@@ -6,28 +6,18 @@
 
 ## What's on the page
 
-1. **Opening:** an arched reception card in front of the curtains. A tap splits its seal, and its two doors swing open together with the two curtains. It plays once per phone, opens by itself after 9 seconds, and guests can skip it. **Open the card again** at the bottom of the page replays it.
-2. **Names:** the date and time inside a gold arch.
+1. **Opening:** an arched reception card in front of the curtains. A tap splits its seal, and its two doors swing open together with the two curtains. It plays once per phone, and opens by itself after 9 seconds. **Open the card again** at the bottom of the page replays it.
+2. **Names:** inside a gold arch, under a chandelier.
 3. **Countdown:** counts down to 6 PM India time.
-4. **Venue:** an illustrated South Indian style hall whose lights come on, directions in Google Maps, and Save the date for Google, Apple or Outlook calendars.
-5. **Gallery:** black-and-white photos in an editorial layout. Tapping a photo shows it in colour.
+4. **Venue:** an illustrated South Indian style hall whose lights come on, the date and time in a gold frame, directions in Google Maps, and Save the date for Google, Apple or Outlook calendars.
+5. **Gallery:** black-and-white photos in an editorial layout. Tapping a photo turns it to colour with a small chime; a tapping hand on the first photo says so until a guest has tried it.
 6. **Thank you:** your names write themselves as a signature.
 
-A bar at the bottom has Directions, Save the date and Share. Music stays off until a guest taps **Music**; it is an original waltz for piano and strings, written for this page (the score is `tools/tune.js`, and `node tools/render-music.js` records it again after a change). Every tap gives off gold sparks and petals, and tapping the hall sets off fireworks. All of this is turned off for guests whose phone is set to reduce motion.
-
-## Greet a guest by name
-
-Add `?to=` and their name to the link:
-
-```
-https://tanviandvignesh.space/reception/?to=Guest%20Name%20%26%20family
-```
-
-The page then opens with "Dear Guest Name & family". (`%20` is a space and `%26` is "&".)
+A bar at the bottom has Directions, Save the date and Share. The page is silent until a guest taps **Music**, an original waltz for piano and strings, written for this page (the score is `tools/tune.js`, and `node tools/render-music.js` records it again after a change). Every tap gives off gold sparks and petals, and tapping the hall sets off fireworks. All of this is turned off for guests whose phone is set to reduce motion.
 
 ## Change the details
 
-Everything is in [`js/config.js`](js/config.js): names, date, time, venue, photos and optional music.
+Everything is in [`js/config.js`](js/config.js): names, the greeting on the opening card, date, time, venue, photos and optional music. After a change, also raise the `?v=` date beside the css and js files in `index.html`, so returning visitors get the new version straight away.
 
 If you change the date, time or venue, also update [`reception.ics`](reception.ics), the calendar file for Apple and Outlook, and the preview text near the top of [`index.html`](index.html). That text is what WhatsApp shows under the link.
 
@@ -43,7 +33,7 @@ If you change the date, time or venue, also update [`reception.ics`](reception.i
    ```
    `focus` is optional. It sets which part stays in view when a frame crops the photo: across, then down.
 
-The photos are shown in black and white. An empty `""` keeps a placeholder frame.
+The photos are shown in black and white until they are tapped. An empty `""` keeps a placeholder frame.
 
 ### Add the venue photo
 

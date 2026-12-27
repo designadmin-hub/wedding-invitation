@@ -11,6 +11,9 @@ window.RECEPTION = {
   // The line above the names.
   concept: "An Evening of Forever",
 
+  // The line above "You are invited" on the opening card. The same for every guest.
+  greeting: "Dear family & friends",
+
   // Start of the reception in India Standard Time (+05:30). The countdown counts down to this.
   date: "2027-02-13T18:00:00+05:30",
   // How the time reads on the page.
@@ -28,7 +31,8 @@ window.RECEPTION = {
     photo: ""
   },
 
-  // Photos for the gallery, shown in black and white. Put them in the assets/photos folder and list them here.
+  // Photos for the gallery, shown in black and white until tapped. Put them in the assets/photos folder and list
+  // them here.
   // "alt" describes the photo for guests using a screen reader. "focus" is the part to keep in view when the
   // frame crops the photo: across, then down ("0% 0%" is the top left, "100% 100%" the bottom right).
   // An empty "" keeps a placeholder frame. The layout repeats: full-screen, pair, wide, full-width.
@@ -43,8 +47,8 @@ window.RECEPTION = {
   // The closing words, after "Thank you".
   thanks: "for being part of our story. We can't wait to celebrate this evening with you.",
 
-  // The Music button's MP3: an original waltz for piano and strings, written for this page. It is always off
-  // until a guest turns it on. Leave this empty to take the Music button away.
+  // The music (an MP3): an original waltz for piano and strings, written for this page. It is silent until a
+  // guest taps the Music button. Leave this empty for a page without music.
   music: "assets/music/an-evening-of-forever.mp3",
 
   // The address of this page once it is online. Used when guests share the invitation and in the calendar entry.

@@ -41,17 +41,15 @@
   var pad2 = function (n) { return (n < 10 ? "0" : "") + n; };
 
   /* ── Fill the page ── */
+  setText("greeting", R.greeting);
   setText("concept", R.concept);
   setText("nOne", couple.one);
   setText("nTwo", couple.two);
-  setText("hDay", weekday);
-  setText("hDate", dateLong);
-  setText("hTime", timeText);
-  setText("countNote", fullDate + "\n" + clock + ", India Standard Time");
   setText("vName", V.name);
   setText("vCity", V.city);
   if (V.address) { setText("vAddr", V.address); byId("vAddr").hidden = false; }
-  setText("vDate", fullDate);
+  setText("vDay", weekday);
+  setText("vDate", dateLong);
   setText("vTime", timeText);
   byId("vMap").href = mapUrl;
   byId("dDir").href = mapUrl;
@@ -71,20 +69,6 @@
     byId("hall").style.display = "none";
     setText("venueCap", V.name);
     vp.onerror = function () { vp.hidden = true; byId("hall").style.display = ""; };
-  }
-
-  /* ── Personal greeting: …/reception/?to=Guest%20Name ── */
-  var guest = "";
-  try {
-    var q = new URLSearchParams(location.search);
-    guest = (q.get("to") || q.get("guest") || "").replace(/[<>{}]/g, "").replace(/\s+/g, " ").trim().slice(0, 48);
-  } catch (e) { /* very old browser: no greeting */ }
-  if (guest) {
-    $("#guest span").textContent = guest;
-    byId("guest").hidden = false;
-    var cg = byId("curtainGuest");
-    cg.textContent = "Dear " + guest;
-    cg.hidden = false;
   }
 
   /* ── Gallery: frames built from the photo list ── */
@@ -197,20 +181,26 @@
   }
 
   /* ── Reveal on scroll ── */
-  var revealEls = $$(".reveal, .frame");
+  var closing = byId("closing");
+  var revealEls = $$(".reveal, .frame").concat(closing);
   function show(el) {
     el.classList.add("in");
-    if (el.classList.contains("closing-mono")) { el.classList.add("draw"); byId("closingStrands").classList.add("in"); }
+    if (el.classList.contains("closing-mono")) el.classList.add("draw");
+    if (el === closing) byId("closingStrands").classList.add("in");
   }
   if (calm || !("IntersectionObserver" in window)) {
     revealEls.forEach(show);
   } else {
-    var io = new IntersectionObserver(function (entries) {
+    var arrive = function (entries, seen) {
       entries.forEach(function (e) {
-        if (e.isIntersecting) { show(e.target); io.unobserve(e.target); }
+        if (e.isIntersecting) { show(e.target); seen.unobserve(e.target); }
       });
-    }, { rootMargin: "0px 0px -10% 0px", threshold: 0.12 });
-    revealEls.forEach(function (el) { io.observe(el); });
+    };
+    var io = new IntersectionObserver(arrive, { rootMargin: "0px 0px -10% 0px", threshold: 0.12 });
+    // The closing doesn't wait: each line appears as soon as its edge is on screen. Only the signature
+    // holds on until it can be seen writing itself.
+    var soon = new IntersectionObserver(arrive);
+    revealEls.forEach(function (el) { (closing.contains(el) && el.id !== "signature" ? soon : io).observe(el); });
   }
 
   /* ── Countdown to the start, in India Standard Time ── */
@@ -309,6 +299,31 @@
     };
   })();
 
+  /* ── Overlapping sections: as one leaves, it slows down and fades while the next slides over it.
+        The hero does the same, below. ── */
+  var leaving = calm ? [] : $$(".sec-in").map(function (inner) {
+    var edge = document.createElement("i");
+    edge.className = "sec-edge";
+    edge.setAttribute("aria-hidden", "true");
+    inner.parentElement.appendChild(edge);
+    return { sec: inner.parentElement, inner: inner, edge: edge, moved: false };
+  });
+  function overlap(vh) {
+    leaving.forEach(function (p) {
+      var r = p.sec.getBoundingClientRect();
+      if (r.bottom < 0) return;
+      // It starts once the section has been read: its top is off the screen and its end is well up the screen
+      var line = vh * 0.8;
+      var gone = Math.max(0, Math.min(-r.top, line - r.bottom));
+      if (!gone && !p.moved) return;
+      p.moved = gone > 0;
+      var part = gone / Math.min(r.height, line);
+      p.inner.style.transform = gone ? "translate3d(0," + (gone * 0.34).toFixed(1) + "px,0)" : "";
+      p.inner.style.opacity = gone ? Math.max(0, 1 - part / 0.95).toFixed(3) : "";
+      p.edge.style.opacity = Math.min(1, part * 5).toFixed(3);
+    });
+  }
+
   /* ── Slow parallax ── */
   var heroIn = byId("heroIn");
   var pxEls = $$("[data-parallax]");
@@ -321,6 +336,7 @@
       heroIn.style.transform = "translate3d(0," + (y * 0.24).toFixed(1) + "px,0)";
       heroIn.style.opacity = String(Math.max(0, 1 - y / (vh * 0.9)).toFixed(3));
     }
+    overlap(vh);
     for (var i = 0; i < pxEls.length; i++) {
       var el = pxEls[i];
       var host = el.parentElement;
@@ -503,11 +519,69 @@
       press(e.target);
     });
   })();
-  // Photographs turn to colour and back
-  $$(".frame").forEach(function (f) {
-    var img = $("img", f);
-    if (img) $(".mask", f).addEventListener("click", function () { f.classList.toggle("colour"); });
-  });
+
+  /* ── A small chime when a photograph turns to colour: three soft notes, in the key of the music ── */
+  var chime = (function () {
+    var ac = null;
+    function wake() {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!ac && AC) ac = new AC();
+      if (ac && ac.state !== "running") { var p = ac.resume(); if (p && p.catch) p.catch(function () {}); }
+      return ac;
+    }
+    return {
+      ring: function () {
+        if (!wake()) return;
+        // pitch, start, loudness, length
+        [[880, 0, 0.05, 0.9], [1174.7, 0.11, 0.045, 1.2], [1480, 0.22, 0.035, 1.6]].forEach(function (n) {
+          var o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + 0.02 + n[1];
+          o.type = "sine";
+          o.frequency.value = n[0];
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(n[2], t + 0.012);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + n[3]);
+          o.connect(g);
+          g.connect(ac.destination);
+          o.start(t);
+          o.stop(t + n[3] + 0.05);
+        });
+      }
+    };
+  })();
+
+  // Photographs turn to colour and back. A tapping hand on the first one says so, until a guest has tried it.
+  (function colour() {
+    var hint = [];
+    function drop() {
+      hint.splice(0).forEach(function (el) {
+        el.classList.add("done");
+        setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 700);
+      });
+    }
+    function piece(cls, html) {
+      var el = document.createElement("div");
+      el.className = cls;
+      el.setAttribute("aria-hidden", "true");
+      el.innerHTML = html;
+      hint.push(el);
+      return el;
+    }
+    $$(".frame").forEach(function (f, i) {
+      var img = $("img", f), mask = $(".mask", f);
+      if (!img) return;
+      if (i === 0) {
+        mask.appendChild(piece("tap-shade", ""));
+        // Outside the mask, so it is in full view and tapping while the photograph is still opening
+        f.insertBefore(piece("tap-hint", '<div class="tap-in"><i class="tap-ring"></i><i class="tap-ring b"></i><svg class="tap-hand" viewBox="0 0 52 52" width="64" height="64">' +
+          '<path d="M18 31V11a3 3 0 0 1 6 0v11.2a3 3 0 0 1 6 1.2v1.4a3 3 0 0 1 6 1.4v1.3a2.8 2.8 0 0 1 5.6 1V33c0 7-5 12-12 12h-3c-5 0-8-2-10.5-5.4L9.9 31.4a3 3 0 0 1 4.8-3.6z"/><path class="tap-lines" d="M24 22v7M30 24v5.5M36 26v4.5"/></svg></div>'), mask.nextSibling);
+        img.addEventListener("error", drop);
+      }
+      mask.addEventListener("click", function () {
+        if (f.classList.toggle("colour")) chime.ring();
+        drop();
+      });
+    });
+  })();
   // Fireworks over the hall
   if (!V.photo) {
     $(".venue-frame").addEventListener("click", function () {
@@ -565,8 +639,7 @@
     var onKey = function (e) {
       if (e.key === "Escape") finish();
       else if (e.key === "Enter" || e.key === " ") {
-        var at = document.activeElement;
-        if (at !== byId("skip") && at !== byId("card")) { e.preventDefault(); openCard(); }
+        if (document.activeElement !== byId("card")) { e.preventDefault(); openCard(); }
       }
     };
     // Show the card once its pictures and the lettering are ready, without waiting too long on a slow line
@@ -577,11 +650,7 @@
       curtain.classList.add("ready");
       autoOpen = setTimeout(openCard, calm ? 3000 : 9000); // opens by itself if nobody taps
     });
-    curtain.addEventListener("click", function (e) {
-      if (e.target.closest && e.target.closest("#skip")) return;
-      openCard();
-    });
-    byId("skip").addEventListener("click", function (e) { e.stopPropagation(); finish(); });
+    curtain.addEventListener("click", openCard);
     document.addEventListener("keydown", onKey);
   } else {
     afterIntro();
@@ -706,11 +775,18 @@
     dock.classList.add("show");
   }
 
-  /* ── Music: off until a guest turns it on ── */
+  /* ── Music: silent until a guest taps the button, which turns it on and off ── */
   var music = (function () {
     var audio = null, on = false, fading = 0;
+    function ready() { // nothing is downloaded until the music is wanted
+      if (audio) return;
+      audio = new Audio();
+      audio.loop = true;
+      audio.preload = "auto";
+      audio.src = R.music;
+    }
     function play() {
-      if (!audio) { audio = new Audio(R.music); audio.loop = true; } // nothing is downloaded before the first tap
+      ready();
       clearInterval(fading);
       audio.volume = 0.85;
       return audio.play().then(function () { return on; });
@@ -724,23 +800,27 @@
         audio.pause();
       }, 40);
     }
+    function set(want) {
+      if (want === on) return Promise.resolve(on);
+      on = want;
+      if (!on) { pause(); return Promise.resolve(false); }
+      return play().catch(function () { on = false; return false; });
+    }
     return {
-      toggle: function () {
-        on = !on;
-        if (!on) { pause(); return Promise.resolve(false); }
-        return play().catch(function () { on = false; return false; });
-      },
+      set: set,
+      isOn: function () { return on; },
       hide: function () { if (on) { clearInterval(fading); audio.pause(); } },
       back: function () { if (on) play().catch(function () {}); }
     };
   })();
   var mBtn = byId("music");
   mBtn.hidden = !R.music;
+  function showMusic(playing) {
+    mBtn.setAttribute("aria-pressed", String(playing));
+    mBtn.setAttribute("aria-label", playing ? "Pause music" : "Play music");
+  }
   mBtn.addEventListener("click", function () {
-    music.toggle().then(function (playing) {
-      mBtn.setAttribute("aria-pressed", String(playing));
-      mBtn.setAttribute("aria-label", playing ? "Pause music" : "Play music");
-    });
+    music.set(!music.isOn()).then(showMusic);
   });
   document.addEventListener("visibilitychange", function () { if (document.hidden) music.hide(); else music.back(); });
 })();
