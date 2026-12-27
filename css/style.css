@@ -346,29 +346,15 @@ h2{text-align:center;font:500 34px/1.15 var(--display);color:var(--maroon);margi
 .polaroid:nth-child(even) .ph{background:#d6b582}
 .ph svg{position:absolute;inset:0;margin:auto;width:min(100%,120px);height:auto;aspect-ratio:1;fill:#f8ecd5}
 .ph img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 15%}
-/* photos wait in black and white. A tap sends the colour outwards from the finger (--x, --y) with a gold rim */
-.ph .mono{filter:grayscale(1) sepia(.16) contrast(1.06) brightness(.97)}
-.ph .tint{position:absolute;inset:0;z-index:1}
-.ph:not(.empty)::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,#f7dc8e,#d9a441)}
-.ph .tint,.ph:not(.empty)::after{clip-path:circle(0 at var(--x,50%) var(--y,50%))}
-.shown .tint,.shown .ph:not(.empty)::after{clip-path:circle(142% at var(--x,50%) var(--y,50%));transition:clip-path 1.3s cubic-bezier(.45,.05,.25,1)}
-.shown .tint{transition-delay:.03s}
-/* a small lotus seal marks the photos still to be unveiled */
-.ph .seal{position:absolute;z-index:2;right:7px;bottom:7px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;
-  background:#fffaf0;box-shadow:0 0 0 1px #d9a441,0 3px 8px rgba(74,46,31,.35);animation:beckon 2.8s ease-in-out infinite;transition:opacity .35s,scale .35s}
-.ph .seal svg{position:static;width:16px;aspect-ratio:64/34;margin:0;fill:initial}
-.shown .seal{opacity:0;scale:.4}
-@keyframes beckon{50%{transform:scale(1.12)}}
-/* the first photo has a tapping hand instead, until a guest has tapped a photo */
-.poke{position:absolute;z-index:2;inset:0;pointer-events:none;transition:opacity .5s;background:radial-gradient(150px 150px at 100% 100%,rgba(58,30,12,.72),rgba(58,30,12,.4) 45%,rgba(58,30,12,0))}
-.tried .poke,.polaroids:not(.tried) .poke + .seal{opacity:0}
-.poke span{position:absolute;right:14px;bottom:14px;width:58px;height:58px;transform:rotate(-45deg)}
-.ph .poke svg{inset:0;margin:0;width:58px;overflow:visible;fill:#fffaf0;stroke:var(--maroon);stroke-width:1.3;stroke-linejoin:round;transform-origin:50% 90%;will-change:transform;animation:poke 1.5s ease-in-out infinite}
+/* each photo waits under a foil (js/scratch.js) that rubs away. Up and down still scrolls the page */
+.foil{position:absolute;z-index:1;inset:0;width:100%;height:100%;touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:opacity .7s ease}
+.foil.gone{opacity:0;pointer-events:none}
+/* a hand rubs the first card, until a guest has scratched one */
+.poke{position:absolute;z-index:2;right:26%;bottom:0;width:54px;height:54px;pointer-events:none;filter:drop-shadow(0 3px 5px rgba(58,20,12,.45));transition:opacity .4s}
+.tried .poke{opacity:0}
+.ph .poke svg{inset:0;margin:0;width:54px;overflow:visible;fill:#fffaf0;stroke:var(--maroon);stroke-width:1.4;stroke-linejoin:round;transform-origin:50% 90%;will-change:transform;animation:rubbing 1.7s ease-in-out infinite}
 .poke path + path{fill:none;stroke-linecap:round;opacity:.55}
-.poke i{position:absolute;left:12px;top:1px;width:23px;height:23px;border:1.6px solid #f3d182;border-radius:50%;opacity:0;will-change:transform,opacity;animation:poke-ring 1.5s ease-out infinite}
-.poke i + i{animation-delay:.2s}
-@keyframes poke{0%,100%{transform:translate(5px,10px)}38%,50%{transform:scale(.93)}}
-@keyframes poke-ring{0%,34%{opacity:0;transform:scale(.2)}42%{opacity:1}100%{opacity:0;transform:scale(1.9)}}
+@keyframes rubbing{0%,100%{transform:translate(-30px,-2px) rotate(-16deg)}25%{transform:translate(0,-6px) rotate(-6deg)}50%{transform:translate(30px,-2px) rotate(4deg)}75%{transform:translate(0,3px) rotate(-6deg)}}
 .ph.empty::after{content:"";position:absolute;inset:0;transform:translateX(-110%);
   background:linear-gradient(105deg,transparent 35%,rgba(255,250,235,.45) 50%,transparent 65%);animation:sheen 5s ease-in-out 1s infinite}
 .polaroid:nth-child(even) .ph.empty::after{animation-delay:2.5s}

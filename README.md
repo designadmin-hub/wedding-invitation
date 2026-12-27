@@ -1,6 +1,6 @@
 # Tamil wedding invitation
 
-An animated, mobile-first wedding invitation website set in a painted temple courtyard: the couple's names, a countdown, the venue, photos that turn to colour when tapped, and a thank-you note.
+An animated, mobile-first wedding invitation website set in a painted temple courtyard: the couple's names, a countdown, the venue, photos hidden under scratch cards, and a thank-you note.
 
 **Live site:** https://tanviandvignesh.space/
 
@@ -15,7 +15,7 @@ Pictures are in `assets/`: `background.webp` is the courtyard painting and `coup
 1. Put the pictures in the `assets/photos` folder, for example `assets/photos/3.jpg`.
 2. List them in `moments` in `js/config.js`. The frames are, in order: large upright, medium upright, wide, small square, small upright, large square. With more than six, the pattern repeats.
 
-Each photo is cropped to fit its frame and opens full size when tapped. If a face is cut off, write the photo as `{ src: "assets/photos/3.webp", focus: "34%" }`: 0% keeps the top of the picture, 100% the bottom. An empty `""` keeps the placeholder frame.
+Each photo waits under a scratch card: rub it off, or tap it once and it scratches itself. The next tap opens the photo full size. Photos are cropped to fit their frames. If a face is cut off, write the photo as `{ src: "assets/photos/3.webp", focus: "34%" }`: 0% keeps the top of the picture, 100% the bottom. An empty `""` keeps the placeholder frame.
 
 ## The music
 

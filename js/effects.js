@@ -25,6 +25,13 @@
     return { x, y, vx, vy, k, s, col: k.c[(Math.random() * k.c.length) | 0], r: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.08, ph: Math.random() * 6.28, life: 0 };
   }
   function drawOne(p) {
+    if (p.fleck) {
+      ctx.globalAlpha = Math.max(0, 1 - p.life / 46);
+      ctx.fillStyle = p.col;
+      ctx.fillRect(p.x, p.y, p.fleck, p.fleck);
+      ctx.globalAlpha = 1;
+      return;
+    }
     ctx.save();
     ctx.translate(p.x, p.y);
     ctx.rotate(p.r);
@@ -70,7 +77,7 @@
       p.x += (p.vx + Math.sin(p.ph) * 0.6) * dt;
       p.y += p.vy * dt;
       p.r += p.vr * dt;
-      if (p.y > H + 30 || p.x < -40 || p.x > W + 40) { parts.splice(i, 1); continue; }
+      if ((p.fleck && p.life > 45) || p.y > H + 30 || p.x < -40 || p.x > W + 40) { parts.splice(i, 1); continue; }
       drawOne(p);
     }
     if (document.hidden || (!ambient && !parts.length)) { running = false; ctx.clearRect(0, 0, W, H); return; }
@@ -86,6 +93,18 @@
     for (let i = 0; i < n; i++) {
       const a = Math.random() * 6.283, sp = 2 + Math.random() * 7;
       parts.push(make(x, y, Math.cos(a) * sp, Math.sin(a) * sp - 4));
+    }
+    run();
+  }
+  // Specks of foil that drop from the finger while a photo is being scratched
+  function dust(x, y, silk) {
+    if (calm) return;
+    const cols = silk ? ["#8d2636", "#6a1725", "#e9c573"] : ["#f5da93", "#d9a441", "#b98333"];
+    for (let i = 0; i < 2; i++) {
+      const p = make(x + (Math.random() - 0.5) * 26, y + (Math.random() - 0.5) * 20, (Math.random() - 0.5) * 2.2, -0.6 + Math.random());
+      p.fleck = 1.6 + Math.random() * 2;
+      p.col = cols[(Math.random() * 3) | 0];
+      parts.push(p);
     }
     run();
   }
@@ -105,7 +124,7 @@
       master.gain.value = 0.42;
       master.connect(ac.destination);
     }
-    if (ac.state === "suspended") ac.resume();
+    if (ac.state !== "running") ac.resume();
     return ac;
   }
   function bell(when = 0) {
@@ -122,6 +141,22 @@
       o.connect(g).connect(master);
       o.start(t0);
       o.stop(t0 + dec + 0.1);
+    });
+  }
+  // Two soft rising notes when a photo is revealed
+  function chime() {
+    const a = audio();
+    if (!a) return;
+    [[933.4, 0, 0.14, 0.8], [1244.5, 0.12, 0.12, 1.3], [2489, 0.12, 0.014, 0.5]].forEach(([freq, at, amp, dec]) => {
+      const o = a.createOscillator(), g = a.createGain(), t0 = a.currentTime + 0.02 + at;
+      o.type = "sine";
+      o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(amp, t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dec);
+      o.connect(g).connect(master);
+      o.start(t0);
+      o.stop(t0 + dec + 0.05);
     });
   }
   function pluck(freq, t0) {
@@ -212,5 +247,5 @@
     return Promise.resolve(on);
   }
 
-  window.FX = { burst, rain, bell, music, theme, onTune: (fn) => { heard = fn; }, calm };
+  window.FX = { burst, dust, rain, bell, chime, wake: audio, music, theme, onTune: (fn) => { heard = fn; }, calm };
 }

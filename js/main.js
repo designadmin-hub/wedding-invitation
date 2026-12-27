@@ -48,48 +48,48 @@
   const blank = frames.firstElementChild;
   const shots = Array.isArray(W.moments) && W.moments.length ? W.moments : ["", "", "", "", "", ""];
   frames.textContent = "";
-  // Photos start in black and white. The first tap spreads the colour from the finger; the next one opens the photo large.
+  // Each photo waits under a scratch card. Rub it, or tap it once, to see the photo; the next tap opens it large.
+  const cards = new Map();
   function veil(f) {
     f.classList.remove("shown");
-    f.setAttribute("aria-label", `Show photo ${f.dataset.n} in colour`);
+    f.setAttribute("aria-label", `Reveal photo ${f.dataset.n}`);
+    if (cards.has(f)) cards.get(f).cover();
   }
-  function unveil(f, e) {
-    const ph = f.querySelector(".ph"), r = ph.getBoundingClientRect();
-    const tapped = e.type === "click" && e.detail > 0;
-    const x = tapped ? e.clientX : r.left + r.width / 2, y = tapped ? e.clientY : r.top + r.height / 2;
-    const pc = (v) => `${(Math.min(1, Math.max(0, v)) * 100).toFixed(1)}%`;
-    ph.style.setProperty("--x", pc((x - r.left) / r.width));
-    ph.style.setProperty("--y", pc((y - r.top) / r.height));
-    void ph.offsetWidth;
-    f.classList.add("shown");
-    frames.classList.add("tried");
-    f.setAttribute("aria-label", `Open photo ${f.dataset.n}`);
-    FX.burst(x, y, 14);
+  function hide(f, i) {
+    cards.set(f, scratchCard(f.querySelector(".ph"), (i + (i >> 1)) % 2 ? "silk" : "gold", {
+      start: () => frames.classList.add("tried"),
+      rub: (x, y) => FX.dust(x, y, (i + (i >> 1)) % 2),
+      done: (x, y) => {
+        f.classList.add("shown");
+        f.setAttribute("aria-label", `Open photo ${f.dataset.n}`);
+        FX.chime();
+        FX.burst(x, y, 14);
+      }
+    }, FX.calm));
   }
-  const tapPhoto = (f, e) => (f.classList.contains("shown") ? openPhoto(f) : unveil(f, e));
+  function tapPhoto(f) {
+    const card = cards.get(f);
+    if (performance.now() - card.liftedAt < 400) return; // the end of a scratch, not a tap
+    if (card.done) openPhoto(f); else card.scratchAll();
+  }
   shots.forEach((shot, i) => {
     const { src, focus } = typeof shot === "object" && shot ? shot : { src: shot };
     const f = blank.cloneNode(true);
     if (src) {
-      const photo = (cls) => {
-        const img = new Image();
-        img.className = cls;
-        img.src = src;
-        img.alt = "";
-        img.loading = "lazy";
-        img.decoding = "async";
-        if (focus) img.style.objectPosition = `50% ${focus}`;
-        return img;
-      };
-      const ph = f.querySelector(".ph");
+      const img = new Image(), ph = f.querySelector(".ph");
+      img.src = src;
+      img.alt = "";
+      img.loading = "lazy";
+      img.decoding = "async";
+      img.draggable = false;
+      if (focus) img.style.objectPosition = `50% ${focus}`;
       ph.classList.remove("empty");
-      ph.replaceChildren(photo("mono"), photo("tint"));
-      ph.insertAdjacentHTML("beforeend", '<span class="seal"><svg viewBox="0 0 64 34" aria-hidden="true"><use href="#lotus"/></svg></span>');
-      // A tapping hand on the first photo shows that photos can be tapped. It leaves once a guest has tried one.
-      if (!frames.querySelector(".poke")) {
-        ph.querySelector(".seal").insertAdjacentHTML("beforebegin", '<span class="poke" aria-hidden="true"><span><i></i><i></i><svg viewBox="0 0 52 52">' +
-          '<path d="M18 31V11a3 3 0 0 1 6 0v11.2a3 3 0 0 1 6 1.2v1.4a3 3 0 0 1 6 1.4v1.3a2.8 2.8 0 0 1 5.6 1V33c0 7-5 12-12 12h-3c-5 0-8-2-10.5-5.4L9.9 31.4a3 3 0 0 1 4.8-3.6z"/>' +
-          '<path d="M24 22v7M30 24v5.500M36 26v4.500"/></svg></span></span>');
+      ph.replaceChildren(img);
+      // A hand rubs the first card to show what to do. It leaves once a guest has tried one.
+      if (!cards.size) {
+        ph.insertAdjacentHTML("beforeend", '<span class="poke" aria-hidden="true"><svg viewBox="0 0 52 52">' +
+          '<path d="M18 31V11a3 3 0 0 1 6 0v11.2a3 3 0 0 1 6 1.2v1.4a3 3 0 0 1 6 1.4v1.3a2.8 2.8 0 0 1 5.6 1V33c0 7-5 12-12 12h-3c-5 0-8-2-10.500-5.400L9.900 31.400a3 3 0 0 1 4.800-3.600z"/>' +
+          '<path d="M24 22v7M30 24v5.500M36 26v4.500"/></svg></span>');
       }
       f.dataset.src = src;
       f.dataset.n = i + 1;
@@ -98,7 +98,10 @@
       veil(f);
     }
     frames.append(f);
+    if (src) hide(f, i);
   });
+
+  frames.addEventListener("pointerup", (e) => { if (e.target.matches(".foil")) FX.wake(); });
 
   const viewer = $("#viewer"), vImg = $("#viewer img");
   function openPhoto(f) {
@@ -117,7 +120,7 @@
   frames.addEventListener("click", (e) => {
     const f = e.target.closest(".polaroid");
     if (!f) return;
-    if (f.dataset.src) return tapPhoto(f, e);
+    if (f.dataset.src) return tapPhoto(f);
     // Empty frames lift and straighten when tapped.
     const up = !f.classList.contains("lift");
     frames.querySelectorAll(".lift").forEach((x) => x.classList.remove("lift"));
@@ -125,7 +128,7 @@
   });
   frames.addEventListener("keydown", (e) => {
     const f = e.target.closest(".polaroid");
-    if (f && f.dataset.src && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); tapPhoto(f, e); }
+    if (f && f.dataset.src && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); tapPhoto(f); }
   });
 
   /* ── Music (declared early: the doors may start it) ── */

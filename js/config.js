@@ -28,9 +28,9 @@ window.WEDDING = {
   },
 
   // The line under "Our moments"
-  momentsText: "Little glimpses of the days that led us here. Tap a photo to bring its colours to life.",
+  momentsText: "Little glimpses of the days that led us here. Scratch a card to reveal each moment.",
 
-  // Photos for "Our moments". They start in black and white and turn to colour when tapped. Put the pictures in the assets/photos folder and list them here.
+  // Photos for "Our moments". They wait under gold and maroon scratch cards. Put the pictures in the assets/photos folder and list them here.
   // An empty "" shows a placeholder frame. The frames come in different sizes, in this order.
   // If a face is cut off, write the photo as { src: "...", focus: "34%" }: 0% keeps the top, 100% the bottom.
   moments: [
