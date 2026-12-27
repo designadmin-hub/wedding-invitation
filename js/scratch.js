@@ -7,11 +7,10 @@
     [0.6, "M2 23.5C11 21.5 20 25 26 32C17 34 7 31.5 2 23.5ZM62 23.5C53 21.5 44 25 38 32C47 34 57 31.5 62 23.5Z"]
   ].map(([a, d]) => [a, new Path2D(d)]);
   const LOOKS = {
-    gold: { base: ["#f9e8b4", "#e2b655", "#f5da93", "#cf9b3e", "#ecca7c"], line: "rgba(128,76,18,.3)", lift: "rgba(255,250,222,.55)", frame: "rgba(122,31,43,.62)", text: "#6d1a26" },
-    silk: { base: ["#922a3b", "#74192a", "#87222f", "#641322", "#7d1f2f"], line: "rgba(243,209,130,.5)", lift: "rgba(40,4,12,.35)", frame: "rgba(243,209,130,.85)", text: "#f8e2ab" }
+    gold: { base: ["#f9e8b4", "#e2b655", "#f5da93", "#cf9b3e", "#ecca7c"], line: "rgba(128,76,18,.3)", lift: "rgba(255,250,222,.55)", frame: "rgba(122,31,43,.62)" },
+    silk: { base: ["#922a3b", "#74192a", "#87222f", "#641322", "#7d1f2f"], line: "rgba(243,209,130,.5)", lift: "rgba(40,4,12,.35)", frame: "rgba(243,209,130,.85)" }
   };
-  const FONT = 'italic 400 15px "Playfair Display",Georgia,serif';
-  const GRID = 12;
+  const GRID = 12, ENOUGH = 0.32; // the rest of the foil fades once this much has been scratched
 
   function paint(ctx, w, h, look) {
     const L = LOOKS[look];
@@ -55,8 +54,8 @@
     ctx.lineWidth = 0.6;
     ctx.strokeRect(8, 8, w - 16, h - 16);
 
-    // Lotus seal, with a line of lettering where there is room
-    const wide = w > 118, r = Math.min(40, Math.min(w, h) * 0.2), y = cy - (wide ? 11 : 0);
+    // Lotus seal
+    const r = Math.min(46, Math.min(w, h) * 0.23), y = cy;
     const petals = 20;
     ctx.fillStyle = look === "gold" ? "#7a1f2b" : "#e9c573";
     ctx.beginPath();
@@ -82,17 +81,6 @@
     ctx.fillStyle = lg;
     LOTUS.forEach(([a, p]) => { ctx.globalAlpha = a; ctx.fill(p); });
     ctx.restore();
-    if (wide) {
-      const ty = y + r * 1.33 + 17;
-      ctx.font = FONT;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      const tw = ctx.measureText("Scratch me").width;
-      ctx.fillStyle = g; // clears the lattice behind the words
-      ctx.fillRect(cx - tw / 2 - 9, ty - 11, tw + 18, 22);
-      ctx.fillStyle = L.text;
-      ctx.fillText("Scratch me", cx, ty);
-    }
   }
 
   /* box: the frame holding the photo. on.rub(x, y) runs while scratching and on.done(x, y) once
@@ -103,7 +91,7 @@
     box.append(cv);
     let w = 0, h = 0, R = 0, touched = false, done = false, down = null, moving = false, run = 0;
     let cells = new Uint8Array(GRID * GRID), clear = 0;
-    const card = { liftedAt: -1e4, cover, scratchAll, get done() { return done; } };
+    const card = { liftedAt: -1e4, cover, dab, scratchAll, get done() { return done; } };
 
     function draw() {
       w = box.clientWidth; h = box.clientHeight;
@@ -163,7 +151,15 @@
       cv.classList.add("gone");
       on.done(x, y);
     }
-    // A tap, or the keyboard, scratches the whole card by itself
+    // A tap only takes off a small spot, which shows that the card is there to be scratched
+    function dab(x, y) {
+      if (done || run) return;
+      const p = toCard(x, y);
+      rub([p[0] - 7, p[1] + 2], [p[0] + 7, p[1] - 2]);
+      on.rub(x, y);
+      if (clear / cells.length > ENOUGH) finish(x, y);
+    }
+    // With a keyboard the card scratches itself
     function scratchAll() {
       if (done || run) return;
       touched = true;
@@ -202,16 +198,14 @@
       rub(toCard(...down), toCard(e.clientX, e.clientY));
       down = [e.clientX, e.clientY];
       on.rub(e.clientX, e.clientY);
-      if (clear / cells.length > 0.5) finish(e.clientX, e.clientY);
+      if (clear / cells.length > ENOUGH) finish(e.clientX, e.clientY);
     });
     const lift = () => { if (moving) card.liftedAt = performance.now(); down = null; moving = false; };
     cv.addEventListener("pointerup", lift);
     cv.addEventListener("pointercancel", lift);
 
     draw();
-    const redraw = () => { if (!touched) draw(); };
-    if (document.fonts) document.fonts.load(FONT, "Scratch me").then(redraw, () => {});
-    if ("ResizeObserver" in window) new ResizeObserver(() => { if (Math.abs(box.clientWidth - w) > 1) redraw(); }).observe(box);
+    if ("ResizeObserver" in window) new ResizeObserver(() => { if (!touched && Math.abs(box.clientWidth - w) > 1) draw(); }).observe(box);
     return card;
   };
 }

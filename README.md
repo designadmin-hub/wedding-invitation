@@ -15,7 +15,7 @@ Pictures are in `assets/`: `background.webp` is the courtyard painting and `coup
 1. Put the pictures in the `assets/photos` folder, for example `assets/photos/3.jpg`.
 2. List them in `moments` in `js/config.js`. The frames are, in order: large upright, medium upright, wide, small square, small upright, large square. With more than six, the pattern repeats.
 
-Each photo waits under a scratch card: rub it off, or tap it once and it scratches itself. The next tap opens the photo full size. Photos are cropped to fit their frames. If a face is cut off, write the photo as `{ src: "assets/photos/3.webp", focus: "34%" }`: 0% keeps the top of the picture, 100% the bottom. An empty `""` keeps the placeholder frame.
+Each photo waits under a scratch card: scratch about a third of it and the rest fades away. A tap then opens the photo full size. Photos are cropped to fit their frames. If a face is cut off, write the photo as `{ src: "assets/photos/3.webp", focus: "34%" }`: 0% keeps the top of the picture, 100% the bottom. An empty `""` keeps the placeholder frame.
 
 ## The music
 

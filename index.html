@@ -35,18 +35,18 @@
 <link rel="preload" as="image" href="assets/temple-gate-wide.webp" media="(min-aspect-ratio: 69/100)">
 <link rel="preload" as="image" href="assets/temple-door.webp">
 <link rel="preload" as="image" href="assets/temple-seal.webp">
-<link rel="stylesheet" href="css/style.css?v=20261227e">
+<link rel="stylesheet" href="css/style.css?v=20261227f">
 <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
 
 <!-- ── Temple doors: tap to open ── -->
-<div id="gate" role="button" tabindex="0" aria-label="Open the temple doors to see the invitation">
+<div id="gate" role="button" tabindex="0" aria-label="Dear family &amp; friends, you are invited. Open the temple doors to see the wedding invitation">
   <div class="gate-scene" aria-hidden="true">
     <div class="gate-light"></div>
     <div class="doors">
-      <div class="door left"><span class="half"><i></i><b id="gOne">T</b><em>&amp;</em></span></div>
-      <div class="door right"><span class="half"><i></i><b id="gTwo">V</b><em>&amp;</em></span></div>
+      <div class="door left"><span class="half"><i></i><b id="gOne">T</b><em>&amp;</em></span><span class="plate" id="gWordL">Wed</span></div>
+      <div class="door right"><span class="half"><i></i><b id="gTwo">V</b><em>&amp;</em></span><span class="plate" id="gWordR">ding</span></div>
     </div>
     <div class="sheen"></div>
     <div class="leak"></div>
@@ -55,6 +55,7 @@
     <span class="lampfire l1"><svg viewBox="0 0 84 40"><use href="#wicks"/></svg></span>
     <span class="lampfire l2"><svg viewBox="0 0 84 40"><use href="#wicks"/></svg></span>
     <div class="motes"></div>
+    <div class="board"><p id="gGreet">Dear family &amp; friends</p><p id="gLine">You are invited</p></div>
     <span class="tap">Tap to open</span>
   </div>
 </div>
@@ -304,9 +305,9 @@
   </defs>
 </svg>
 
-<script src="js/config.js?v=20261227e"></script>
-<script src="js/effects.js?v=20261227e"></script>
-<script src="js/scratch.js?v=20261227e"></script>
-<script src="js/main.js?v=20261227e"></script>
+<script src="js/config.js?v=20261227f"></script>
+<script src="js/effects.js?v=20261227f"></script>
+<script src="js/scratch.js?v=20261227f"></script>
+<script src="js/main.js?v=20261227f"></script>
 </body>
 </html>

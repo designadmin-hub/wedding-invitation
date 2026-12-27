@@ -15,6 +15,13 @@ window.WEDDING = {
     first: "Vignesh"
   },
 
+  // The words on the temple doors. "word" is cut in two because it parts with the doors.
+  doors: {
+    greeting: "Dear family & friends",
+    line: "You are invited",
+    word: ["Wed", "ding"]
+  },
+
   // Wedding date and start time in India Standard Time (+05:30). The countdown counts down to this.
   date: "2027-02-11T10:30:00+05:30",
   // How long it lasts, in hours: 1.5 makes it 10:30 AM to 12 noon. Shown with the venue and used for the "Save date" calendar entry.

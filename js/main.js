@@ -18,6 +18,11 @@
   document.title = `${couple} · Wedding invitation`;
   set("#gOne", one[0]);
   set("#gTwo", two[0]);
+  const D = W.doors || {}, word = D.word || [];
+  set("#gGreet", D.greeting);
+  set("#gLine", D.line);
+  set("#gWordL", word[0]);
+  set("#gWordR", word[1]);
   set("#hOne", one);
   set("#hTwo", two);
   const part = Object.fromEntries(fLong.formatToParts(mu).map((p) => [p.type, p.value]));
@@ -48,7 +53,7 @@
   const blank = frames.firstElementChild;
   const shots = Array.isArray(W.moments) && W.moments.length ? W.moments : ["", "", "", "", "", ""];
   frames.textContent = "";
-  // Each photo waits under a scratch card. Rub it, or tap it once, to see the photo; the next tap opens it large.
+  // Each photo waits under a scratch card. A finger has to scratch a little of it to see the photo; a tap then opens it large.
   const cards = new Map();
   function veil(f) {
     f.classList.remove("shown");
@@ -66,10 +71,12 @@
       }
     }, FX.calm));
   }
-  function tapPhoto(f) {
+  function tapPhoto(f, e) {
     const card = cards.get(f);
     if (performance.now() - card.liftedAt < 400) return; // the end of a scratch, not a tap
-    if (card.done) openPhoto(f); else card.scratchAll();
+    if (card.done) openPhoto(f);
+    else if (e.type === "keydown" || !e.detail) card.scratchAll();
+    else if (e.target.matches(".foil")) card.dab(e.clientX, e.clientY);
   }
   shots.forEach((shot, i) => {
     const { src, focus } = typeof shot === "object" && shot ? shot : { src: shot };
@@ -113,7 +120,7 @@
   frames.addEventListener("click", (e) => {
     const f = e.target.closest(".polaroid");
     if (!f) return;
-    if (f.dataset.src) return tapPhoto(f);
+    if (f.dataset.src) return tapPhoto(f, e);
     // Empty frames lift and straighten when tapped.
     const up = !f.classList.contains("lift");
     frames.querySelectorAll(".lift").forEach((x) => x.classList.remove("lift"));
@@ -121,7 +128,7 @@
   });
   frames.addEventListener("keydown", (e) => {
     const f = e.target.closest(".polaroid");
-    if (f && f.dataset.src && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); tapPhoto(f); }
+    if (f && f.dataset.src && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); tapPhoto(f, e); }
   });
 
   /* ── Music (declared early: the doors may start it) ── */
