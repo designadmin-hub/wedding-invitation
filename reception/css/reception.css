@@ -173,7 +173,7 @@ main { position: relative; z-index: 2; }
    curtains part from the middle on the same clock (--part) and the same easing (--silk).
    ───────────────────────────────────────────── */
 .curtain { display: none; }
-html.intro:not(.revealed), html.intro:not(.revealed) body { overflow: hidden; }
+html.intro:not(.revealed), html.intro:not(.revealed) body { overflow: hidden; scroll-behavior: auto; }
 /* With a mouse, keep the scrollbar's space so the page doesn't shift sideways when scrolling starts */
 @media (hover: hover) and (pointer: fine) {
   html.intro:not(.revealed) { overflow-y: scroll; }

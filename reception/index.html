@@ -30,26 +30,24 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Manrope:wght@400;500;600&family=Pinyon+Script&display=swap">
-<link rel="stylesheet" href="css/reception.css?v=20261227e">
+<link rel="stylesheet" href="css/reception.css?v=20261227f">
 <script>
-  // Runs before the page paints: decide whether to play the opening.
+  // Runs before the page paints: every visit and every reload begins with the closed card.
   (function () {
-    var d = document.documentElement, seen = false;
+    var d = document.documentElement;
     d.classList.remove("no-js");
-    d.classList.add("js");
-    try { seen = localStorage.getItem("tv-reception-card") === "1"; } catch (e) {}
+    d.classList.add("js", "intro");
     if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) d.classList.add("calm");
-    var deep = /^#(countdown|venue|gallery|closing)$/.test(location.hash);
-    d.classList.add(seen || deep ? "no-intro" : "intro");
-    // After "Open the card again" the page must start at the top, not where the guest was reading
-    if (!seen && !deep && "scrollRestoration" in history) history.scrollRestoration = "manual";
+    // The card opens onto the top of the page, not onto the place a guest had scrolled to
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    if (location.hash && history.replaceState) history.replaceState(null, "", location.pathname + location.search);
   })();
 </script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to the invitation</a>
 
-<!-- ── Cinematic opening: a reception card whose doors part together with the curtains (shown once per device) ── -->
+<!-- ── Cinematic opening: a reception card whose doors part together with the curtains (shown each time the page is opened or reloaded) ── -->
 <div id="curtain" class="curtain">
   <div class="drape drape-l" aria-hidden="true"></div>
   <div class="drape drape-r" aria-hidden="true"></div>
@@ -297,7 +295,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/config.js?v=20261227e"></script>
-<script src="js/main.js?v=20261227e"></script>
+<script src="js/config.js?v=20261227f"></script>
+<script src="js/main.js?v=20261227f"></script>
 </body>
 </html>

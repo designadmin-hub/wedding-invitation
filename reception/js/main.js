@@ -513,8 +513,9 @@
     });
   })();
 
-  /* ── A small chime when a photograph turns to colour: three soft notes, in the key of the music ── */
-  var chime = (function () {
+  /* ── Two small sounds, in the key of the music: a chime when a photograph turns to colour,
+        and a breath of silk under three slow notes as the screens part ── */
+  var sounds = (function () {
     var ac = null;
     function wake() {
       var AC = window.AudioContext || window.webkitAudioContext;
@@ -522,22 +523,59 @@
       if (ac && ac.state !== "running") { var p = ac.resume(); if (p && p.catch) p.catch(function () {}); }
       return ac;
     }
+    // Each note: pitch, start, loudness, length
+    function play(notes, from, attack) {
+      notes.forEach(function (n) {
+        var o = ac.createOscillator(), g = ac.createGain(), t = from + n[1];
+        o.type = "sine";
+        o.frequency.value = n[0];
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(n[2], t + attack);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + n[3]);
+        o.connect(g);
+        g.connect(ac.destination);
+        o.start(t);
+        o.stop(t + n[3] + 0.05);
+      });
+    }
+    // Filtered noise that swells and fades with the curtains
+    function silk(from, length) {
+      var buf = ac.createBuffer(1, Math.ceil(ac.sampleRate * length), ac.sampleRate), d = buf.getChannelData(0);
+      for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      var s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+      s.buffer = buf;
+      f.type = "bandpass";
+      f.Q.value = 0.7;
+      f.frequency.setValueAtTime(420, from);
+      f.frequency.linearRampToValueAtTime(1500, from + length * 0.45);
+      f.frequency.linearRampToValueAtTime(500, from + length);
+      g.gain.setValueAtTime(0, from);
+      g.gain.linearRampToValueAtTime(0.05, from + length * 0.42);
+      g.gain.linearRampToValueAtTime(0, from + length);
+      s.connect(f);
+      f.connect(g);
+      g.connect(ac.destination);
+      s.start(from);
+    }
     return {
-      ring: function () {
+      photo: function () {
+        if (wake()) play([[880, 0, 0.05, 0.9], [1174.7, 0.11, 0.045, 1.2], [1480, 0.22, 0.035, 1.6]], ac.currentTime + 0.02, 0.012);
+      },
+      // Starts when the doors move, this many seconds from now. A phone can take a moment to wake its
+      // speaker, so whatever that uses up is taken off the sound and it still ends with the doors.
+      screens: function (delay) {
+        var asked = Date.now();
         if (!wake()) return;
-        // pitch, start, loudness, length
-        [[880, 0, 0.05, 0.9], [1174.7, 0.11, 0.045, 1.2], [1480, 0.22, 0.035, 1.6]].forEach(function (n) {
-          var o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + 0.02 + n[1];
-          o.type = "sine";
-          o.frequency.value = n[0];
-          g.gain.setValueAtTime(0.0001, t);
-          g.gain.linearRampToValueAtTime(n[2], t + 0.012);
-          g.gain.exponentialRampToValueAtTime(0.0001, t + n[3]);
-          o.connect(g);
-          g.connect(ac.destination);
-          o.start(t);
-          o.stop(t + n[3] + 0.05);
-        });
+        var begin = function () {
+          var late = (Date.now() - asked) / 1000 - delay;
+          var length = 2.2 - Math.max(0, late), pace = length / 2.2;
+          if (length < 0.7) return;
+          var t = ac.currentTime + 0.02 + Math.max(0, -late);
+          silk(t, length);
+          play([[587.3, 0.1 * pace, 0.04, 2 * pace], [880, 0.45 * pace, 0.034, 2.2 * pace], [1174.7, 0.8 * pace, 0.026, 2.6 * pace]], t, 0.05);
+        };
+        var p = ac.state === "running" ? null : ac.resume();
+        if (p && p.then) p.then(begin, function () {}); else begin();
       }
     };
   })();
@@ -570,7 +608,7 @@
         img.addEventListener("error", drop);
       }
       mask.addEventListener("click", function () {
-        if (f.classList.toggle("colour")) chime.ring();
+        if (f.classList.toggle("colour")) sounds.photo();
         drop();
       });
     });
@@ -585,24 +623,31 @@
     });
   }
 
-  /* ── Opening: the card's doors part together with the velvet curtains, once per device ── */
+  /* ── Opening: the card's doors part together with the velvet curtains, each time the page loads ── */
   var curtain = byId("curtain");
-  var INTRO_KEY = "tv-reception-card";
-  function reveal() { doc.classList.add("revealed"); }
+  // After a reload the browser may bring back the old place on the page, sometimes late:
+  // keep to the top while the card is closed
+  function hold() { if (window.pageYOffset) window.scrollTo(0, 0); }
+  function reveal() {
+    window.removeEventListener("scroll", hold);
+    doc.classList.add("revealed");
+  }
   function afterIntro() {
     doc.classList.remove("intro");
-    doc.classList.add("no-intro");
     if (curtain && curtain.parentNode) curtain.parentNode.removeChild(curtain);
     if ("scrollRestoration" in history) history.scrollRestoration = "auto";
     dust.start();
   }
   if (doc.classList.contains("intro") && curtain) {
-    try { localStorage.setItem(INTRO_KEY, "1"); } catch (e) { /* private mode: it may play again */ }
     var stage = 0, autoOpen = 0;
-    var openCard = function () {
+    window.addEventListener("scroll", hold);
+    hold();
+    var openCard = function (byGuest) {
       if (stage) return;
       stage = 1;
       clearTimeout(autoOpen);
+      // Browsers allow sound only after a tap or a key, so a card that opens by itself stays silent
+      if (byGuest) sounds.screens(calm ? 0 : 0.55);
       curtain.classList.add("ready", "open");
       if (calm) {
         curtain.classList.add("opening");
@@ -632,7 +677,7 @@
     var onKey = function (e) {
       if (e.key === "Escape") finish();
       else if (e.key === "Enter" || e.key === " ") {
-        if (document.activeElement !== byId("card")) { e.preventDefault(); openCard(); }
+        if (document.activeElement !== byId("card")) { e.preventDefault(); openCard(true); }
       }
     };
     // Show the card once its pictures and the lettering are ready, without waiting too long on a slow line
@@ -641,9 +686,9 @@
     Promise.race([Promise.all(ready), wait(2500)]).then(function () {
       if (stage) return;
       curtain.classList.add("ready");
-      autoOpen = setTimeout(openCard, calm ? 3000 : 9000); // opens by itself if nobody taps
+      autoOpen = setTimeout(function () { openCard(false); }, calm ? 3000 : 9000); // opens by itself if nobody taps
     });
-    curtain.addEventListener("click", openCard);
+    curtain.addEventListener("click", function () { openCard(true); });
     document.addEventListener("keydown", onKey);
   } else {
     afterIntro();
@@ -652,7 +697,6 @@
     setTimeout(reveal, 120);
   }
   byId("again").addEventListener("click", function () {
-    try { localStorage.removeItem(INTRO_KEY); } catch (e) { /* private mode: nothing was saved */ }
     setTimeout(function () { location.assign(location.pathname + location.search); }, calm ? 0 : 350);
   });
 

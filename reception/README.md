@@ -6,14 +6,14 @@
 
 ## What's on the page
 
-1. **Opening:** an arched reception card in front of the curtains. A tap splits its seal, and its two doors swing open together with the two curtains. It plays once per phone, and opens by itself after 9 seconds. **Open the card again** at the bottom of the page replays it.
+1. **Opening:** an arched reception card in front of the curtains. A tap splits its seal, and its two doors swing open together with the two curtains. A tap also plays a soft brush of silk with three quiet notes. The card is there every time the page is opened or reloaded, and opens by itself, silently, after 9 seconds. **Open the card again** at the bottom of the page replays it.
 2. **Names:** inside a gold arch, under a chandelier.
 3. **Countdown:** counts down to 6 PM India time.
 4. **Venue:** an illustrated South Indian style hall whose lights come on, the date and time in a gold frame, directions in Google Maps, and Save the date for Google, Apple or Outlook calendars.
 5. **Gallery:** black-and-white photos in an editorial layout. Tapping a photo turns it to colour with a small chime; a tapping hand on the first photo says so until a guest has tried it.
 6. **Thank you:** your names write themselves as a signature.
 
-A bar at the bottom has Directions, Save the date and Share. The page is silent until a guest taps **Music**, an original waltz for piano and strings, written for this page (the score is `tools/tune.js`, and `node tools/render-music.js` records it again after a change). Every tap gives off gold sparks and petals, and tapping the hall sets off fireworks. All of this is turned off for guests whose phone is set to reduce motion.
+A bar at the bottom has Directions, Save the date and Share. There is no music until a guest taps **Music**, an original waltz for piano and strings, written for this page (the score is `tools/tune.js`, and `node tools/render-music.js` records it again after a change). Every tap gives off gold sparks and petals, and tapping the hall sets off fireworks. All of this is turned off for guests whose phone is set to reduce motion.
 
 ## Change the details
 
