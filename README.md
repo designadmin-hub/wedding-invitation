@@ -21,7 +21,7 @@ Each photo waits under a scratch card: one stroke or a tap takes it off. Another
 
 ## The music
 
-`assets/music/muhurtham.mp3` is "Getti Melam", an original piece written for this invitation in the style of a Tamil wedding band just before the thali is tied: two nadaswarams, two thavils, hand cymbals and a drone, in raga Gambhira Nattai. It stays off until a guest taps the music button, then repeats. Set `musicOnOpen: true` in `js/config.js` to start it as the doors open.
+`assets/music/muhurtham.mp3` is "Getti Melam", an original piece written for this invitation in the style of a Tamil wedding band just before the thali is tied: two nadaswarams, two thavils, hand cymbals and a drone, in raga Gambhira Nattai. It stays off until a guest taps the music button, then repeats. Set `musicOnOpen: true` in `js/config.js` to start it as the doors open. The door bell and the scratching sound are set in decibels under `sounds` in the same file.
 
 The score and instruments are in `tools/render-music.js`; run `node wedding/tools/render-music.js` on Windows to record it again. To use a different recording, put the MP3 in `assets/music` and name it under `music` in `js/config.js`.
 

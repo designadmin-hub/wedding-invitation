@@ -227,7 +227,7 @@
     opened = true;
     timers.forEach(clearTimeout);
     timers = [];
-    if (withSound) FX.bell(0);
+    if (withSound) FX.bell(0, true);
     gate.classList.remove("shut");
     gate.classList.add("open");
     // The gold wheel turns, the doors swing in, petals fly out, then the visitor moves through into the courtyard.

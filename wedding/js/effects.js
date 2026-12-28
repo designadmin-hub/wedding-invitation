@@ -127,7 +127,12 @@
     if (ac.state !== "running") ac.resume();
     return ac;
   }
-  function bell(when = 0) {
+  // How loud the small sounds are, in decibels (config.js, "sounds"). By itself the soft bell peaks at -32.4 and the scratch at -36.2.
+  const sounds = { doorBell: -24, scratch: -30, ...(window.WEDDING && window.WEDDING.sounds) };
+  const louder = (db, own) => Math.pow(10, (Math.min(-6, db) - own) / 20);
+  // soft: a rounder bell for the doors, so that it never startles anyone
+  function bell(when = 0, soft = false) {
+    const up = soft ? louder(sounds.doorBell, -32.4) : 1;
     const a = audio();
     if (!a) return;
     const t0 = a.currentTime + when, f = 830;
@@ -136,8 +141,8 @@
       o.type = "sine";
       o.frequency.value = f * r;
       g.gain.setValueAtTime(0.0001, t0);
-      g.gain.exponentialRampToValueAtTime(amp * 0.35, t0 + 0.005);
-      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dec);
+      g.gain.exponentialRampToValueAtTime(amp * up * (soft ? (r > 2 ? 0.025 : 0.07) : 0.35), t0 + (soft ? 0.03 : 0.005));
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dec * (soft ? 0.7 : 1));
       o.connect(g).connect(master);
       o.start(t0);
       o.stop(t0 + dec + 0.1);
@@ -172,7 +177,7 @@
     }
     const { src, bp, g } = rasp;
     g.gain.cancelScheduledValues(t);
-    g.gain.setTargetAtTime(0.065 + 0.03 * force, t, 0.03);
+    g.gain.setTargetAtTime((0.065 + 0.03 * force) * louder(sounds.scratch, -36.2), t, 0.03);
     g.gain.setTargetAtTime(0, t + 0.07, 0.04);
     bp.frequency.setTargetAtTime(1400 + 500 * force, t, 0.03);
     clearTimeout(rasp.end);

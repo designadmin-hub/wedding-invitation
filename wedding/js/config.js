@@ -64,5 +64,8 @@ window.WEDDING = {
     home: { name: "Getti Melam", src: "assets/music/muhurtham.mp3?v=3" }
   },
   // true starts the music by itself as the doors open; false leaves it off until a guest taps the button.
-  musicOnOpen: false
+  musicOnOpen: false,
+
+  // How loud the small sounds are, in decibels: 0 is the loudest possible, and every 6 lower halves the level.
+  sounds: { doorBell: -24, scratch: -30 },
 };
