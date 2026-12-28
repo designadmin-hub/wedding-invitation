@@ -45,4 +45,4 @@ The chandelier, lanterns, fairy lights, hall and reception card are original dra
 
 ## Link preview
 
-`assets/og-reception.jpg` is the 1200×630 picture WhatsApp shows when the link is shared.
+`assets/og-reception.jpg` is the 1200×630 picture WhatsApp shows when the link is shared. After replacing it, raise the `?v=` after its name in the three places near the top of `index.html`, so chat apps fetch the new one.
